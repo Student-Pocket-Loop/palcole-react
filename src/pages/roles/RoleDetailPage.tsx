@@ -4,94 +4,74 @@ import type { Role } from '../../types/Role';
 import rolesMock from '../../data/roles.json';
 import { getEntity } from '../../client/entityApi';
 import { apiRequest } from '../../client/apiRequest';
+import { MOCK_MODE } from '../../client/mockMode';
+import GetEntityCard from '../../components/common/GetEntityCard';
 import MockNotice from '../../components/common/MockNotice';
 
 /**
- * Consulta el detalle de rol y permite eliminar registros reales.
- * @returns Detalle de la entidad seleccionada.
+ * Consulta el detalle de rol y permite gestionar el registro real.
+ * @returns Tarjeta de detalle y acciones de administración.
  */
 export default function RoleDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
-    const mockOnly = searchParams.get('mock') === '1';
+    const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const endpoint = `/roles/${id}`;
+    const listPath = '/roles';
+    const validIds = Number.isSafeInteger(Number(id)) && Number(id) > 0;
 
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['roles', id, 'mock'] : ['roles', id],
-        queryFn: () => getEntity<Role>(
-            endpoint,
-            rolesMock as Role[],
-            (entity) => entity.roleId === Number(id),
-            mockOnly
-        ),
-        enabled: Boolean(id),
+        queryFn: () => getEntity<Role>(endpoint, rolesMock as Role[],
+            entity => entity.roleId === Number(id), mockOnly),
+        enabled: validIds,
         retry: false
     });
-
     const role = result?.data;
-    const isMock = result?.source === 'mock';
+    const isMock = mockOnly || result?.source === 'mock';
 
     const deleteMutation = useMutation<void, Error>({
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
+        retry: false,
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ['roles'] });
-            navigate('/roles');
+            void queryClient.invalidateQueries();
+            navigate(listPath);
         }
     });
+    const busy = isMock || isFetching || deleteMutation.isPending || deleteMutation.isSuccess;
 
     if (isLoading) return <p className="status-loading">Cargando detalle...</p>;
-    if (isError || !role) {
-        return (
-            <section className="detail-page">
-                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
-                <Link to="/roles" className="btn-back">← Volver</Link>
-            </section>
-        );
-    }
+    if (!validIds || isError || !role) return (
+        <section className="detail-page">
+            <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+            <Link to={listPath} className="btn-back">← Volver</Link>
+        </section>
+    );
 
     return (
-        <section className="detail-page">
-            {isMock && (
-                <MockNotice
-                    onRetry={() => {
-                        if (mockOnly) navigate('/roles');
-                        else void refetch();
-                    }}
-                    retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined}
-                    isFetching={isFetching}
-                />
-            )}
-
-            <h1>Detalle de Rol #{role.roleId}</h1>
-            <ul className="detail-list">
-                <li><strong>ID:</strong> {role.roleId}</li>
-                <li><strong>Nombre:</strong> {role.name}</li>
-            </ul>
-
-            {deleteMutation.isError && (
-                <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>
-            )}
-
+        <GetEntityCard
+            title={`Detalle de Rol #${role.roleId}`}
+            notice={isMock && <MockNotice onRetry={() => {
+                if (mockOnly) navigate(listPath);
+                else void refetch();
+            }} retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined} isFetching={isFetching} />}
+            fields={[
+                { label: 'ID', value: role.roleId },
+                { label: 'Nombre', value: role.name },
+            ]}
+        >
+            {deleteMutation.isError && <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>}
             <div className="detail-actions">
-                <Link to="/roles" className="btn-back">← Volver</Link>
-                {!isMock && !isFetching && (
-                    <Link to={`/roles/edit/${role.roleId}`} className="btn-edit">Editar</Link>
-                )}
-                <button
-                    type="button"
-                    className="btn-delete"
-                    disabled={isMock || isFetching || deleteMutation.isPending}
-                    onClick={() => {
-                        if (!isMock && !isFetching && confirm('¿Seguro que quieres eliminar este registro?')) {
-                            deleteMutation.mutate();
-                        }
-                    }}
-                >
+                <Link to={listPath} className="btn-back">← Volver</Link>
+                {!busy && <Link to={`/roles/edit/${role.roleId}`} className="btn-edit">Editar</Link>}
+                <button type="button" className="btn-delete" disabled={busy} onClick={() => {
+                    if (!busy && confirm('¿Seguro que quieres eliminar este registro?')) deleteMutation.mutate();
+                }}>
                     {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar'}
                 </button>
             </div>
-        </section>
+        </GetEntityCard>
     );
 }

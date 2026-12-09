@@ -4,97 +4,77 @@ import type { Message } from '../../types/Message';
 import messagesMock from '../../data/messages.json';
 import { getEntity } from '../../client/entityApi';
 import { apiRequest } from '../../client/apiRequest';
+import { MOCK_MODE } from '../../client/mockMode';
+import GetEntityCard from '../../components/common/GetEntityCard';
 import MockNotice from '../../components/common/MockNotice';
 
 /**
- * Consulta el detalle de mensaje y permite eliminar registros reales.
- * @returns Detalle de la entidad seleccionada.
+ * Consulta el detalle de mensaje y permite gestionar el registro real.
+ * @returns Tarjeta de detalle y acciones de administración.
  */
 export default function MessageDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
-    const mockOnly = searchParams.get('mock') === '1';
+    const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const endpoint = `/messages/${id}`;
+    const listPath = '/messages';
+    const validIds = Number.isSafeInteger(Number(id)) && Number(id) > 0;
 
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['messages', id, 'mock'] : ['messages', id],
-        queryFn: () => getEntity<Message>(
-            endpoint,
-            messagesMock as Message[],
-            (entity) => entity.messageId === Number(id),
-            mockOnly
-        ),
-        enabled: Boolean(id),
+        queryFn: () => getEntity<Message>(endpoint, messagesMock as Message[],
+            entity => entity.messageId === Number(id), mockOnly),
+        enabled: validIds,
         retry: false
     });
-
     const message = result?.data;
-    const isMock = result?.source === 'mock';
+    const isMock = mockOnly || result?.source === 'mock';
 
     const deleteMutation = useMutation<void, Error>({
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
+        retry: false,
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ['messages'] });
-            navigate('/messages');
+            void queryClient.invalidateQueries();
+            navigate(listPath);
         }
     });
+    const busy = isMock || isFetching || deleteMutation.isPending || deleteMutation.isSuccess;
 
     if (isLoading) return <p className="status-loading">Cargando detalle...</p>;
-    if (isError || !message) {
-        return (
-            <section className="detail-page">
-                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
-                <Link to="/messages" className="btn-back">← Volver</Link>
-            </section>
-        );
-    }
+    if (!validIds || isError || !message) return (
+        <section className="detail-page">
+            <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+            <Link to={listPath} className="btn-back">← Volver</Link>
+        </section>
+    );
 
     return (
-        <section className="detail-page">
-            {isMock && (
-                <MockNotice
-                    onRetry={() => {
-                        if (mockOnly) navigate('/messages');
-                        else void refetch();
-                    }}
-                    retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined}
-                    isFetching={isFetching}
-                />
-            )}
-
-            <h1>Detalle de Mensaje #{message.messageId}</h1>
-            <ul className="detail-list">
-                <li><strong>ID:</strong> {message.messageId}</li>
-                <li><strong>Conversación ID:</strong> {message.conversationId}</li>
-                <li><strong>Remitente ID:</strong> {message.senderId}</li>
-                <li><strong>Contenido:</strong> {message.content}</li>
-                <li><strong>Fecha de envío:</strong> {message.sentAt}</li>
-            </ul>
-
-            {deleteMutation.isError && (
-                <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>
-            )}
-
+        <GetEntityCard
+            title={`Detalle de Mensaje #${message.messageId}`}
+            notice={isMock && <MockNotice onRetry={() => {
+                if (mockOnly) navigate(listPath);
+                else void refetch();
+            }} retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined} isFetching={isFetching} />}
+            fields={[
+                { label: 'ID', value: message.messageId },
+                { label: 'Conversación ID', value: message.conversationId },
+                { label: 'Remitente ID', value: message.senderId },
+                { label: 'Contenido', value: message.content },
+                { label: 'Fecha de envío', value: message.sentAt },
+            ]}
+        >
+            {deleteMutation.isError && <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>}
             <div className="detail-actions">
-                <Link to="/messages" className="btn-back">← Volver</Link>
-                {!isMock && !isFetching && (
-                    <Link to={`/messages/edit/${message.messageId}`} className="btn-edit">Editar</Link>
-                )}
-                <button
-                    type="button"
-                    className="btn-delete"
-                    disabled={isMock || isFetching || deleteMutation.isPending}
-                    onClick={() => {
-                        if (!isMock && !isFetching && confirm('¿Seguro que quieres eliminar este registro?')) {
-                            deleteMutation.mutate();
-                        }
-                    }}
-                >
+                <Link to={listPath} className="btn-back">← Volver</Link>
+                {!busy && <Link to={`/messages/edit/${message.messageId}`} className="btn-edit">Editar</Link>}
+                <button type="button" className="btn-delete" disabled={busy} onClick={() => {
+                    if (!busy && confirm('¿Seguro que quieres eliminar este registro?')) deleteMutation.mutate();
+                }}>
                     {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar'}
                 </button>
             </div>
-        </section>
+        </GetEntityCard>
     );
 }
