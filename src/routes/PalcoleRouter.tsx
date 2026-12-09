@@ -37,16 +37,24 @@ import AllMessagesPage from "../pages/messages/AllMessagesPage";
 import InsertMessagePage from "../pages/messages/InsertMessagePage";
 import MessageDetailPage from "../pages/messages/MessageDetailPage";
 import UpdateMessagePage from "../pages/messages/UpdateMessagePage";
+import AllAcademicItemImagesPage from "../pages/academic-item-images/AllAcademicItemImagesPage";
+import InsertAcademicItemImagePage from "../pages/academic-item-images/InsertAcademicItemImagePage";
+import AcademicItemImageDetailPage from "../pages/academic-item-images/AcademicItemImageDetailPage";
+import UpdateAcademicItemImagePage from "../pages/academic-item-images/UpdateAcademicItemImagePage";
+import AllMarketplaceTransactionsPage from "../pages/marketplace-transactions/AllMarketplaceTransactionsPage";
+import InsertMarketplaceTransactionPage from "../pages/marketplace-transactions/InsertMarketplaceTransactionPage";
+import MarketplaceTransactionDetailPage from "../pages/marketplace-transactions/MarketplaceTransactionDetailPage";
+import AllReviewsPage from "../pages/reviews/AllReviewsPage";
+import InsertReviewPage from "../pages/reviews/InsertReviewPage";
+import ReviewDetailPage from "../pages/reviews/ReviewDetailPage";
 
+/** Define las rutas del panel de administración de Palcole. */
 export const PalcoleRouter = createBrowserRouter([
     {
         path: "/",
         element: <MainLayout />,
         children: [
-            {
-                index: true,
-                element: <MainPage />
-            },
+            { index: true, element: <MainPage /> },
 
             { path: "users", element: <AllUsersPage /> },
             { path: "users/new", element: <InsertUserPage /> },
@@ -67,31 +75,44 @@ export const PalcoleRouter = createBrowserRouter([
             { path: "academic-items/new", element: <InsertAcademicItemPage /> },
             { path: "academic-items/:id", element: <AcademicItemDetailPage /> },
             { path: "academic-items/edit/:id", element: <UpdateAcademicItemPage /> },
-            
+
             { path: "promotions", element: <AllPromotionsPage /> },
             { path: "promotions/new", element: <InsertPromotionPage /> },
             { path: "promotions/:id", element: <PromotionDetailPage /> },
             { path: "promotions/edit/:id", element: <UpdatePromotionPage /> },
-            
+
             { path: "favorite-items", element: <AllFavoriteItemsPage /> },
             { path: "favorite-items/new", element: <InsertFavoriteItemPage /> },
             { path: "favorite-items/:userId/:itemId", element: <FavoriteItemDetailPage /> },
             { path: "favorite-items/edit/:userId/:itemId", element: <UpdateFavoriteItemPage /> },
-            
+
             { path: "favorite-promotions", element: <AllFavoritePromotionsPage /> },
             { path: "favorite-promotions/new", element: <InsertFavoritePromotionPage /> },
             { path: "favorite-promotions/:userId/:promotionId", element: <FavoritePromotionDetailPage /> },
             { path: "favorite-promotions/edit/:userId/:promotionId", element: <UpdateFavoritePromotionPage /> },
-            
+
             { path: "conversations", element: <AllConversationsPage /> },
             { path: "conversations/new", element: <InsertConversationPage /> },
             { path: "conversations/:id", element: <ConversationDetailPage /> },
             { path: "conversations/edit/:id", element: <UpdateConversationPage /> },
-            
+
             { path: "messages", element: <AllMessagesPage /> },
             { path: "messages/new", element: <InsertMessagePage /> },
             { path: "messages/:id", element: <MessageDetailPage /> },
-            { path: "messages/edit/:id", element: <UpdateMessagePage /> }
+            { path: "messages/edit/:id", element: <UpdateMessagePage /> },
+
+            { path: "academic-item-images", element: <AllAcademicItemImagesPage /> },
+            { path: "academic-item-images/new/:itemId", element: <InsertAcademicItemImagePage /> },
+            { path: "academic-item-images/:itemId/:imageId", element: <AcademicItemImageDetailPage /> },
+            { path: "academic-item-images/edit/:itemId/:imageId", element: <UpdateAcademicItemImagePage /> },
+
+            { path: "marketplace-transactions", element: <AllMarketplaceTransactionsPage /> },
+            { path: "marketplace-transactions/new", element: <InsertMarketplaceTransactionPage /> },
+            { path: "marketplace-transactions/:id", element: <MarketplaceTransactionDetailPage /> },
+
+            { path: "reviews", element: <AllReviewsPage /> },
+            { path: "reviews/new", element: <InsertReviewPage /> },
+            { path: "reviews/:id", element: <ReviewDetailPage /> },
         ]
     }
 ]);

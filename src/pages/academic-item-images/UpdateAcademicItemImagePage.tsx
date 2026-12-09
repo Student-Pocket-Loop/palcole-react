@@ -1,0 +1,101 @@
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { AcademicItemImage } from '../../types/AcademicItemImage';
+import imagesMock from '../../data/academic-item-images.json';
+import { getEntity } from '../../client/entityApi';
+import { replaceAcademicItemImage, validateImageFiles } from '../../client/academicItemImageApi';
+import MockNotice from '../../components/common/MockNotice';
+
+/**
+ * Reemplaza el archivo de una imagen real sin modificar sus identificadores ni su posición.
+ * @returns Formulario de actualización de imagen.
+ */
+export default function UpdateAcademicItemImagePage() {
+    const { itemId, imageId } = useParams<{ itemId: string; imageId: string }>();
+    const [searchParams] = useSearchParams();
+    const mockOnly = searchParams.get('mock') === '1';
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const [validationError, setValidationError] = useState('');
+    const article = Number(itemId);
+    const identifier = Number(imageId);
+    const validIds = Number.isSafeInteger(article) && article > 0 && Number.isSafeInteger(identifier) && identifier > 0;
+    const endpoint = `/academic-items/${itemId}/images/${imageId}`;
+    const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
+        queryKey: ['academic-item-images', article, identifier, mockOnly ? 'mock' : 'detail'],
+        queryFn: () => getEntity<AcademicItemImage>(endpoint, imagesMock,
+            entity => entity.itemId === article && entity.imageId === identifier, mockOnly),
+        enabled: validIds,
+        retry: false
+    });
+    const image = result?.data;
+    const isMock = result?.source === 'mock';
+    const detailPath = `/academic-item-images/${itemId}/${imageId}`;
+    const mutation = useMutation<AcademicItemImage, Error, File>({
+        mutationFn: file => replaceAcademicItemImage(article, identifier, file),
+        onSuccess: async () => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['academic-item-images', article] }),
+                queryClient.invalidateQueries({ queryKey: ['academic-items'] })
+            ]);
+            navigate(detailPath);
+        }
+    });
+
+    /**
+     * Valida el archivo y solicita el reemplazo mediante PUT real.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!image || isMock || isFetching || mutation.isPending) return;
+        setValidationError('');
+        const formData = new FormData(event.currentTarget);
+        const file = formData.get('image');
+        try {
+            if (!(file instanceof File)) throw new Error('Selecciona una imagen.');
+            validateImageFiles([file], 1);
+            mutation.mutate(file);
+        } catch (error) {
+            setValidationError(error instanceof Error ? error.message : 'Archivo no válido');
+        }
+    };
+
+    if (isLoading) return <p className="status-loading">Cargando imagen...</p>;
+    if (!validIds || isError || !image) return (
+        <section className="form-page">
+            <div className="status-error" role="alert">{error?.message ?? 'Imagen no encontrada'}</div>
+            <Link to="/academic-item-images" className="form-back-link">← Volver</Link>
+        </section>
+    );
+    if (isMock) return (
+        <section className="form-page">
+            <MockNotice onRetry={() => {
+                if (mockOnly) navigate('/academic-item-images');
+                else void refetch();
+            }} retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined} isFetching={isFetching} />
+            <p>No se pueden reemplazar imágenes simuladas.</p>
+            <Link to={`${detailPath}?mock=1`} className="form-back-link">← Volver al detalle</Link>
+        </section>
+    );
+
+    return (
+        <section className="form-page">
+            <h1>Reemplazar imagen #{image.imageId}</h1>
+            <img src={image.imageUrl} alt="Imagen actual" width={200} style={{ maxWidth: '100%', height: 'auto' }} />
+            <p>Selecciona una nueva imagen JPEG, PNG o WebP de hasta 10 MB.</p>
+            {validationError && <div className="status-error" role="alert">{validationError}</div>}
+            {mutation.isError && <div className="status-error" role="alert">{mutation.error.message}</div>}
+            <form onSubmit={handleSubmit} className="entity-form">
+                <label htmlFor="image">Nueva imagen:</label>
+                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required />
+                <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
+                    {mutation.isPending ? 'Guardando...' : 'Reemplazar imagen'}
+                </button>
+            </form>
+            <Link to={detailPath} className="form-back-link">← Cancelar y volver</Link>
+        </section>
+    );
+}

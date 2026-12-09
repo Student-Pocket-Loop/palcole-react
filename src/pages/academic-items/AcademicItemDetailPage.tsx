@@ -37,6 +37,7 @@ export default function AcademicItemDetailPage() {
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ['academic-items'] });
+            void queryClient.invalidateQueries({ queryKey: ['academic-item-images', Number(id)] });
             navigate('/academic-items');
         }
     });
@@ -98,6 +99,7 @@ export default function AcademicItemDetailPage() {
 
             <div className="detail-actions">
                 <Link to="/academic-items" className="btn-back">← Volver</Link>
+                <Link to={`/academic-item-images?itemId=${item.itemId}${isMock ? '&mock=1' : ''}`} className="btn-edit">Gestionar imágenes</Link>
                 {!isMock && !isFetching && (
                     <Link to={`/academic-items/edit/${item.itemId}`} className="btn-edit">Editar</Link>
                 )}
