@@ -51,5 +51,448 @@
                 "position": 0
             }
         ]
+    },
+    {
+        "itemId": 4,
+        "studentId": 4,
+        "categoryId": 4,
+        "title": "Calculadora gráfica",
+        "description": "Material cuidado y listo para usar.",
+        "price": 15.5,
+        "itemCondition": "NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-20T09:00:00",
+        "images": [
+            {
+                "imageId": 3,
+                "itemId": 4,
+                "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+1",
+                "position": 0
+            },
+            {
+                "imageId": 4,
+                "itemId": 4,
+                "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+2",
+                "position": 1
+            },
+            {
+                "imageId": 5,
+                "itemId": 4,
+                "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+3",
+                "position": 2
+            },
+            {
+                "imageId": 6,
+                "itemId": 4,
+                "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+4",
+                "position": 3
+            },
+            {
+                "imageId": 7,
+                "itemId": 4,
+                "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+5",
+                "position": 4
+            }
+        ]
+    },
+    {
+        "itemId": 5,
+        "studentId": 5,
+        "categoryId": 5,
+        "title": "Diccionario inglés-español",
+        "description": "Incluye ejercicios y soluciones.",
+        "price": 18.25,
+        "itemCondition": "COMO_NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-21T09:00:00",
+        "images": [
+            {
+                "imageId": 8,
+                "itemId": 5,
+                "imageUrl": "https://placehold.co/400x300?text=Diccionario+ingl%C3%A9s-espa%C3%B1ol+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 6,
+        "studentId": 6,
+        "categoryId": 6,
+        "title": "Manual de Física y Química",
+        "description": "Conserva todos sus accesorios.",
+        "price": 21.0,
+        "itemCondition": "USADO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-22T09:00:00",
+        "images": [
+            {
+                "imageId": 9,
+                "itemId": 6,
+                "imageUrl": "https://placehold.co/400x300?text=Manual+de+F%C3%ADsica+y+Qu%C3%ADmica+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 7,
+        "studentId": 7,
+        "categoryId": 7,
+        "title": "Guía de programación Java",
+        "description": "Ideal para preparar las clases.",
+        "price": 23.75,
+        "itemCondition": "DETERIORADO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-23T09:00:00",
+        "images": [
+            {
+                "imageId": 10,
+                "itemId": 7,
+                "imageUrl": "https://placehold.co/400x300?text=Gu%C3%ADa+de+programaci%C3%B3n+Java+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 8,
+        "studentId": 8,
+        "categoryId": 8,
+        "title": "Juego de escuadra y cartabón",
+        "description": "Completo y sin páginas sueltas.",
+        "price": 26.5,
+        "itemCondition": "NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-24T09:00:00",
+        "images": [
+            {
+                "imageId": 11,
+                "itemId": 8,
+                "imageUrl": "https://placehold.co/400x300?text=Juego+de+escuadra+y+cartab%C3%B3n+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 9,
+        "studentId": 9,
+        "categoryId": 9,
+        "title": "Cuaderno de partituras",
+        "description": "Disponible para entrega acordada.",
+        "price": 4.5,
+        "itemCondition": "COMO_NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-25T09:00:00",
+        "images": [
+            {
+                "imageId": 12,
+                "itemId": 9,
+                "imageUrl": "https://placehold.co/400x300?text=Cuaderno+de+partituras+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 10,
+        "studentId": 10,
+        "categoryId": 10,
+        "title": "Antología de poesía",
+        "description": "Material cuidado y listo para usar.",
+        "price": 7.25,
+        "itemCondition": "USADO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-26T09:00:00",
+        "images": [
+            {
+                "imageId": 13,
+                "itemId": 10,
+                "imageUrl": "https://placehold.co/400x300?text=Antolog%C3%ADa+de+poes%C3%ADa+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 11,
+        "studentId": 11,
+        "categoryId": 11,
+        "title": "Manual de Historia Contemporánea",
+        "description": "Incluye ejercicios y soluciones.",
+        "price": 10.0,
+        "itemCondition": "DETERIORADO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-27T09:00:00",
+        "images": [
+            {
+                "imageId": 14,
+                "itemId": 11,
+                "imageUrl": "https://placehold.co/400x300?text=Manual+de+Historia+Contempor%C3%A1nea+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 12,
+        "studentId": 12,
+        "categoryId": 12,
+        "title": "Atlas geográfico",
+        "description": "Conserva todos sus accesorios.",
+        "price": 12.75,
+        "itemCondition": "NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-28T09:00:00",
+        "images": [
+            {
+                "imageId": 15,
+                "itemId": 12,
+                "imageUrl": "https://placehold.co/400x300?text=Atlas+geogr%C3%A1fico+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 13,
+        "studentId": 13,
+        "categoryId": 13,
+        "title": "Introducción a la Filosofía",
+        "description": "Ideal para preparar las clases.",
+        "price": 15.5,
+        "itemCondition": "COMO_NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-29T09:00:00",
+        "images": [
+            {
+                "imageId": 16,
+                "itemId": 13,
+                "imageUrl": "https://placehold.co/400x300?text=Introducci%C3%B3n+a+la+Filosof%C3%ADa+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 14,
+        "studentId": 14,
+        "categoryId": 14,
+        "title": "Libro de Economía de Empresa",
+        "description": "Completo y sin páginas sueltas.",
+        "price": 18.25,
+        "itemCondition": "USADO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-30T09:00:00",
+        "images": [
+            {
+                "imageId": 17,
+                "itemId": 14,
+                "imageUrl": "https://placehold.co/400x300?text=Libro+de+Econom%C3%ADa+de+Empresa+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 15,
+        "studentId": 15,
+        "categoryId": 15,
+        "title": "Manual de bases de datos FP",
+        "description": "Disponible para entrega acordada.",
+        "price": 21.0,
+        "itemCondition": "DETERIORADO",
+        "listingType": "VENTA",
+        "saleStatus": "ENTREGADO",
+        "publishedAt": "2026-10-31T09:00:00",
+        "images": [
+            {
+                "imageId": 18,
+                "itemId": 15,
+                "imageUrl": "https://placehold.co/400x300?text=Manual+de+bases+de+datos+FP+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 16,
+        "studentId": 16,
+        "categoryId": 16,
+        "title": "Kit de material de laboratorio",
+        "description": "Material cuidado y listo para usar.",
+        "price": 23.75,
+        "itemCondition": "NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "RESERVADO",
+        "publishedAt": "2026-11-01T09:00:00",
+        "images": [
+            {
+                "imageId": 19,
+                "itemId": 16,
+                "imageUrl": "https://placehold.co/400x300?text=Kit+de+material+de+laboratorio+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 17,
+        "studentId": 17,
+        "categoryId": 17,
+        "title": "Pack de subrayadores",
+        "description": "Incluye ejercicios y soluciones.",
+        "price": 26.5,
+        "itemCondition": "COMO_NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "RESERVADO",
+        "publishedAt": "2026-11-02T09:00:00",
+        "images": [
+            {
+                "imageId": 20,
+                "itemId": 17,
+                "imageUrl": "https://placehold.co/400x300?text=Pack+de+subrayadores+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 18,
+        "studentId": 18,
+        "categoryId": 18,
+        "title": "Mochila escolar",
+        "description": "Conserva todos sus accesorios.",
+        "price": 4.5,
+        "itemCondition": "USADO",
+        "listingType": "VENTA",
+        "saleStatus": "RESERVADO",
+        "publishedAt": "2026-11-03T09:00:00",
+        "images": [
+            {
+                "imageId": 21,
+                "itemId": 18,
+                "imageUrl": "https://placehold.co/400x300?text=Mochila+escolar+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 19,
+        "studentId": 19,
+        "categoryId": 19,
+        "title": "Teclado USB para informática",
+        "description": "Ideal para preparar las clases.",
+        "price": 7.25,
+        "itemCondition": "DETERIORADO",
+        "listingType": "VENTA",
+        "saleStatus": "RESERVADO",
+        "publishedAt": "2026-11-04T09:00:00",
+        "images": [
+            {
+                "imageId": 22,
+                "itemId": 19,
+                "imageUrl": "https://placehold.co/400x300?text=Teclado+USB+para+inform%C3%A1tica+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 20,
+        "studentId": 20,
+        "categoryId": 20,
+        "title": "Cuerda de saltar",
+        "description": "Completo y sin páginas sueltas.",
+        "price": 10.0,
+        "itemCondition": "NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "RESERVADO",
+        "publishedAt": "2026-11-05T09:00:00",
+        "images": [
+            {
+                "imageId": 23,
+                "itemId": 20,
+                "imageUrl": "https://placehold.co/400x300?text=Cuerda+de+saltar+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 21,
+        "studentId": 21,
+        "categoryId": 21,
+        "title": "Set de acuarelas",
+        "description": "Disponible para entrega acordada.",
+        "price": 12.75,
+        "itemCondition": "COMO_NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "RESERVADO",
+        "publishedAt": "2026-11-06T09:00:00",
+        "images": [
+            {
+                "imageId": 24,
+                "itemId": 21,
+                "imageUrl": "https://placehold.co/400x300?text=Set+de+acuarelas+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 22,
+        "studentId": 22,
+        "categoryId": 22,
+        "title": "Simulacros de exámenes PAU",
+        "description": "Material cuidado y listo para usar.",
+        "price": 15.5,
+        "itemCondition": "USADO",
+        "listingType": "VENTA",
+        "saleStatus": "DISPONIBLE",
+        "publishedAt": "2026-11-07T09:00:00",
+        "images": [
+            {
+                "imageId": 25,
+                "itemId": 22,
+                "imageUrl": "https://placehold.co/400x300?text=Simulacros+de+ex%C3%A1menes+PAU+1",
+                "position": 0
+            }
+        ]
+    },
+    {
+        "itemId": 23,
+        "studentId": 23,
+        "categoryId": 23,
+        "title": "Manual de estadística universitaria",
+        "description": "Incluye ejercicios y soluciones.",
+        "price": 18.25,
+        "itemCondition": "DETERIORADO",
+        "listingType": "VENTA",
+        "saleStatus": "DISPONIBLE",
+        "publishedAt": "2026-11-08T09:00:00",
+        "images": []
+    },
+    {
+        "itemId": 24,
+        "studentId": 24,
+        "categoryId": 24,
+        "title": "Diccionario de francés",
+        "description": "Conserva todos sus accesorios.",
+        "price": 21.0,
+        "itemCondition": "NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "DISPONIBLE",
+        "publishedAt": "2026-11-09T09:00:00",
+        "images": []
+    },
+    {
+        "itemId": 25,
+        "studentId": 25,
+        "categoryId": 25,
+        "title": "Lectura de La Celestina",
+        "description": "Ideal para preparar las clases.",
+        "price": 23.75,
+        "itemCondition": "COMO_NUEVO",
+        "listingType": "VENTA",
+        "saleStatus": "DISPONIBLE",
+        "publishedAt": "2026-11-10T09:00:00",
+        "images": []
     }
 ]

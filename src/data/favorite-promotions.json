@@ -1,10 +1,102 @@
 [
-  {
-    "userId": 1,
-    "promotionId": 1
-  },
-  {
-    "userId": 2,
-    "promotionId": 2
-  }
+    {
+        "userId": 1,
+        "promotionId": 1
+    },
+    {
+        "userId": 2,
+        "promotionId": 2
+    },
+    {
+        "userId": 1,
+        "promotionId": 3
+    },
+    {
+        "userId": 2,
+        "promotionId": 4
+    },
+    {
+        "userId": 1,
+        "promotionId": 5
+    },
+    {
+        "userId": 2,
+        "promotionId": 6
+    },
+    {
+        "userId": 1,
+        "promotionId": 7
+    },
+    {
+        "userId": 2,
+        "promotionId": 8
+    },
+    {
+        "userId": 1,
+        "promotionId": 9
+    },
+    {
+        "userId": 2,
+        "promotionId": 10
+    },
+    {
+        "userId": 1,
+        "promotionId": 11
+    },
+    {
+        "userId": 2,
+        "promotionId": 12
+    },
+    {
+        "userId": 1,
+        "promotionId": 13
+    },
+    {
+        "userId": 2,
+        "promotionId": 14
+    },
+    {
+        "userId": 1,
+        "promotionId": 15
+    },
+    {
+        "userId": 2,
+        "promotionId": 16
+    },
+    {
+        "userId": 1,
+        "promotionId": 17
+    },
+    {
+        "userId": 2,
+        "promotionId": 18
+    },
+    {
+        "userId": 1,
+        "promotionId": 19
+    },
+    {
+        "userId": 2,
+        "promotionId": 20
+    },
+    {
+        "userId": 1,
+        "promotionId": 21
+    },
+    {
+        "userId": 2,
+        "promotionId": 22
+    },
+    {
+        "userId": 1,
+        "promotionId": 23
+    },
+    {
+        "userId": 2,
+        "promotionId": 24
+    },
+    {
+        "userId": 1,
+        "promotionId": 25
+    }
 ]

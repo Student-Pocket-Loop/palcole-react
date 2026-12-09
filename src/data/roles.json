@@ -6,5 +6,97 @@
     {
         "roleId": 2,
         "name": "USER"
+    },
+    {
+        "roleId": 3,
+        "name": "MOCK_ROL_03"
+    },
+    {
+        "roleId": 4,
+        "name": "MOCK_ROL_04"
+    },
+    {
+        "roleId": 5,
+        "name": "MOCK_ROL_05"
+    },
+    {
+        "roleId": 6,
+        "name": "MOCK_ROL_06"
+    },
+    {
+        "roleId": 7,
+        "name": "MOCK_ROL_07"
+    },
+    {
+        "roleId": 8,
+        "name": "MOCK_ROL_08"
+    },
+    {
+        "roleId": 9,
+        "name": "MOCK_ROL_09"
+    },
+    {
+        "roleId": 10,
+        "name": "MOCK_ROL_10"
+    },
+    {
+        "roleId": 11,
+        "name": "MOCK_ROL_11"
+    },
+    {
+        "roleId": 12,
+        "name": "MOCK_ROL_12"
+    },
+    {
+        "roleId": 13,
+        "name": "MOCK_ROL_13"
+    },
+    {
+        "roleId": 14,
+        "name": "MOCK_ROL_14"
+    },
+    {
+        "roleId": 15,
+        "name": "MOCK_ROL_15"
+    },
+    {
+        "roleId": 16,
+        "name": "MOCK_ROL_16"
+    },
+    {
+        "roleId": 17,
+        "name": "MOCK_ROL_17"
+    },
+    {
+        "roleId": 18,
+        "name": "MOCK_ROL_18"
+    },
+    {
+        "roleId": 19,
+        "name": "MOCK_ROL_19"
+    },
+    {
+        "roleId": 20,
+        "name": "MOCK_ROL_20"
+    },
+    {
+        "roleId": 21,
+        "name": "MOCK_ROL_21"
+    },
+    {
+        "roleId": 22,
+        "name": "MOCK_ROL_22"
+    },
+    {
+        "roleId": 23,
+        "name": "MOCK_ROL_23"
+    },
+    {
+        "roleId": 24,
+        "name": "MOCK_ROL_24"
+    },
+    {
+        "roleId": 25,
+        "name": "MOCK_ROL_25"
     }
 ]

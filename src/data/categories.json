@@ -1,18 +1,102 @@
 [
-  {
-    "categoryId": 1,
-    "name": "Libros de Texto"
-  },
-  {
-    "categoryId": 2,
-    "name": "Apuntes y Resúmenes"
-  },
-  {
-    "categoryId": 3,
-    "name": "Material de Clase"
-  },
-  {
-    "categoryId": 4,
-    "name": "Calculadora"
-  }
+    {
+        "categoryId": 1,
+        "name": "Libros de Texto"
+    },
+    {
+        "categoryId": 2,
+        "name": "Apuntes y Resúmenes"
+    },
+    {
+        "categoryId": 3,
+        "name": "Material de Clase"
+    },
+    {
+        "categoryId": 4,
+        "name": "Calculadora"
+    },
+    {
+        "categoryId": 5,
+        "name": "Idiomas"
+    },
+    {
+        "categoryId": 6,
+        "name": "Ciencias"
+    },
+    {
+        "categoryId": 7,
+        "name": "Informática"
+    },
+    {
+        "categoryId": 8,
+        "name": "Dibujo Técnico"
+    },
+    {
+        "categoryId": 9,
+        "name": "Música"
+    },
+    {
+        "categoryId": 10,
+        "name": "Literatura"
+    },
+    {
+        "categoryId": 11,
+        "name": "Historia"
+    },
+    {
+        "categoryId": 12,
+        "name": "Geografía"
+    },
+    {
+        "categoryId": 13,
+        "name": "Filosofía"
+    },
+    {
+        "categoryId": 14,
+        "name": "Economía"
+    },
+    {
+        "categoryId": 15,
+        "name": "Formación Profesional"
+    },
+    {
+        "categoryId": 16,
+        "name": "Material de Laboratorio"
+    },
+    {
+        "categoryId": 17,
+        "name": "Papelería"
+    },
+    {
+        "categoryId": 18,
+        "name": "Mochilas y Estuches"
+    },
+    {
+        "categoryId": 19,
+        "name": "Tecnología"
+    },
+    {
+        "categoryId": 20,
+        "name": "Educación Física"
+    },
+    {
+        "categoryId": 21,
+        "name": "Arte"
+    },
+    {
+        "categoryId": 22,
+        "name": "Preparación PAU"
+    },
+    {
+        "categoryId": 23,
+        "name": "Material Universitario"
+    },
+    {
+        "categoryId": 24,
+        "name": "Diccionarios"
+    },
+    {
+        "categoryId": 25,
+        "name": "Lecturas Obligatorias"
+    }
 ]
