@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 /** Describe una tarjeta de acceso a un panel de administración. */
 interface EntityCard {
@@ -29,14 +30,19 @@ const ENTITIES: EntityCard[] = [
 ];
 
 /**
- * Presenta los accesos a los paneles de entidades.
+ * Presenta el dashboard y los accesos a los paneles de entidades.
  * @returns Página principal de Palcole.
  */
 export default function MainPage() {
+    const { user } = useAuth();
     return (
         <section className="main-page">
+            <div>
+                <h1>Bienvenido, <span className="hero-highlight">{user?.username}</span></h1>
+                <p>Panel de administración de Palcole. Gestiona las {ENTITIES.length} entidades de la aplicación.</p>
+            </div>
             <div className="entities-grid">
-                {ENTITIES.map((entity) => (
+                {ENTITIES.map(entity => (
                     <article key={entity.path} className="entity-tile">
                         <div>
                             <small className="card-badge">{entity.group}</small>

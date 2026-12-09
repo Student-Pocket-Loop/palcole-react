@@ -5,12 +5,7 @@ import transactionsMock from '../../data/marketplace-transactions.json';
 import { getEntity } from '../../client/entityApi';
 import { apiRequest } from '../../client/apiRequest';
 import MockNotice from '../../components/common/MockNotice';
-
-/** Parte de la respuesta de /auth/me necesaria para comprobar el vendedor. */
-interface CurrentUser {
-    /** Identificador de la cuenta autenticada. */
-    userId: number;
-}
+import { useAuth } from '../../hooks/useAuth';
 
 /**
  * Consulta una transacción y permite las transiciones autorizadas por el backend.
@@ -34,17 +29,10 @@ export default function MarketplaceTransactionDetailPage() {
     const isMock = result?.source === 'mock';
     const isReserved = transaction?.status === 'RESERVADO';
 
-    // Consulta limitada a este caso; el contexto de autenticación se incorporará en el siguiente paso.
-    const currentUser = useQuery({
-        queryKey: ['marketplace-transactions', 'current-user'],
-        queryFn: () => apiRequest<CurrentUser>('/auth/me'),
-        enabled: Boolean(transaction) && !isMock && (isReserved || transaction?.status === 'COMPLETADO'),
-        retry: false
-    });
-    const canComplete = currentUser.isSuccess && !currentUser.isFetching &&
-        currentUser.data?.userId === transaction?.sellerId;
-    const canReview = currentUser.isSuccess && !currentUser.isFetching &&
-        (currentUser.data?.userId === transaction?.buyerId || currentUser.data?.userId === transaction?.sellerId);
+    const { user } = useAuth();
+    const canComplete = Boolean(user) && user?.userId === transaction?.sellerId;
+    const canReview = Boolean(user) &&
+        (user?.userId === transaction?.buyerId || user?.userId === transaction?.sellerId);
 
     /**
      * Actualiza transacciones y artículos tras un cambio de estado real.
