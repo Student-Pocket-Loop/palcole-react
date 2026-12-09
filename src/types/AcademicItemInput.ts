@@ -1,12 +1,9 @@
-export interface AcademicItemInput {
-    student_id: number;
-    category_id: number;
-    title: string;
-    description: string;
-    price: number;
-    item_condition: string;
-    listing_type: string;
-    sale_status: string;
-    published_at: string;
-    image_url: string | null;
-}
+import type { AcademicItem } from './AcademicItem';
+
+/**
+ * Datos necesarios para crear un artículo académico.
+ */
+export type AcademicItemInput = Omit<
+    AcademicItem,
+    'itemId' | 'publishedAt' | 'images'
+>;

@@ -1,6 +1,5 @@
-export interface MessageInput {
-    conversation_id: number;
-    sender_id: number;
-    content: string;
-    sent_at: string;
-}
+import type { Message } from './Message';
+
+/** Datos necesarios para enviar un mensaje. */
+export type MessageInput =
+    Omit<Message, 'messageId' | 'sentAt'>;

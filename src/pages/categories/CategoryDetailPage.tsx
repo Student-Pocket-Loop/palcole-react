@@ -1,90 +1,95 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Category } from '../../types/Category';
 import categoriesMock from '../../data/categories.json';
+import { getEntity } from '../../client/entityApi';
+import { apiRequest } from '../../client/apiRequest';
+import MockNotice from '../../components/common/MockNotice';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Consulta el detalle de categoría y permite eliminar registros reales.
+ * @returns Detalle de la entidad seleccionada.
+ */
 export default function CategoryDetailPage() {
     const { id } = useParams<{ id: string }>();
+    const [searchParams] = useSearchParams();
+    const mockOnly = searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const endpoint = `/categories/${id}`;
 
-    const { data: category, isLoading, isError, error } = useQuery<Category, Error>({
-        queryKey: ['categories', id],
-        queryFn: async (): Promise<Category> => {
-            try {
-                const response = await fetch(`${API_URL}/categories/${id}`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Categoría no encontrada');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, buscando categoría en categories.json');
-                const found = (categoriesMock as Category[]).find((c) => c.category_id === Number(id));
-                if (!found) {
-                    throw new Error('Categoría no encontrada en datos mock');
-                }
-                return found;
-            }
-        },
+    const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
+        queryKey: mockOnly ? ['categories', id, 'mock'] : ['categories', id],
+        queryFn: () => getEntity<Category>(
+            endpoint,
+            categoriesMock as Category[],
+            (entity) => entity.categoryId === Number(id),
+            mockOnly
+        ),
         enabled: Boolean(id),
+        retry: false
     });
+
+    const category = result?.data;
+    const isMock = result?.source === 'mock';
 
     const deleteMutation = useMutation<void, Error>({
-        mutationFn: async (): Promise<void> => {
-            try {
-                const response = await fetch(`${API_URL}/categories/${id}`, {
-                    method: 'DELETE',
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Error al eliminar la categoría');
-                }
-            } catch {
-                console.warn('Backend no disponible, simulando borrado de categoría');
-            }
-        },
+        mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['categories'] });
+            void queryClient.invalidateQueries({ queryKey: ['categories'] });
             navigate('/categories');
-        },
+        }
     });
 
-    if (isLoading) return <p className="status-loading">Cargando detalle de la categoría...</p>;
-    if (isError || !category) return <div className="status-error">Error: {error?.message}</div>;
+    if (isLoading) return <p className="status-loading">Cargando detalle...</p>;
+    if (isError || !category) {
+        return (
+            <section className="detail-page">
+                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+                <Link to="/categories" className="btn-back">← Volver</Link>
+            </section>
+        );
+    }
 
     return (
         <section className="detail-page">
-            <h1>Detalle de la Categoría #{category.category_id}</h1>
+            {isMock && (
+                <MockNotice
+                    onRetry={() => {
+                        if (mockOnly) navigate('/categories');
+                        else void refetch();
+                    }}
+                    retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined}
+                    isFetching={isFetching}
+                />
+            )}
 
+            <h1>Detalle de Categoría #{category.categoryId}</h1>
             <ul className="detail-list">
-                <li><strong>ID:</strong> {category.category_id}</li>
+                <li><strong>ID:</strong> {category.categoryId}</li>
                 <li><strong>Nombre:</strong> {category.name}</li>
             </ul>
 
             {deleteMutation.isError && (
-                <div className="status-error">Error al eliminar: {deleteMutation.error?.message}</div>
+                <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>
             )}
 
             <div className="detail-actions">
                 <Link to="/categories" className="btn-back">← Volver</Link>
-                <Link to={`/categories/edit/${category.category_id}`} className="btn-edit">Editar</Link>
+                {!isMock && !isFetching && (
+                    <Link to={`/categories/edit/${category.categoryId}`} className="btn-edit">Editar</Link>
+                )}
                 <button
                     type="button"
                     className="btn-delete"
-                    disabled={deleteMutation.isPending}
+                    disabled={isMock || isFetching || deleteMutation.isPending}
                     onClick={() => {
-                        if (confirm(`¿Seguro que quieres eliminar la categoría "${category.name}"?`)) {
+                        if (!isMock && !isFetching && confirm('¿Seguro que quieres eliminar este registro?')) {
                             deleteMutation.mutate();
                         }
                     }}
                 >
-                    {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar categoría'}
+                    {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar'}
                 </button>
             </div>
         </section>

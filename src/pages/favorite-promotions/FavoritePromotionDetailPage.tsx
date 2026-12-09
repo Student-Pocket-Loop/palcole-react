@@ -1,97 +1,92 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FavoritePromotion } from '../../types/FavoritePromotion';
 import favoritePromotionsMock from '../../data/favorite-promotions.json';
+import { getEntity } from '../../client/entityApi';
+import { apiRequest } from '../../client/apiRequest';
+import MockNotice from '../../components/common/MockNotice';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Consulta el detalle de promoción favorita y permite eliminar registros reales.
+ * @returns Detalle de la entidad seleccionada.
+ */
 export default function FavoritePromotionDetailPage() {
     const { userId, promotionId } = useParams<{ userId: string; promotionId: string }>();
+    const [searchParams] = useSearchParams();
+    const mockOnly = searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const endpoint = `/favorite-promotions/${userId}/${promotionId}`;
 
-    const { data: favoritePromotion, isLoading, isError, error } = useQuery<FavoritePromotion, Error>({
-        queryKey: ['favorite-promotions', userId, promotionId],
-        queryFn: async (): Promise<FavoritePromotion> => {
-            try {
-                const response = await fetch(`${API_URL}/favorite-promotions/${userId}/${promotionId}`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Promoción favorita no encontrada');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, buscando promoción favorita en favorite-promotions.json');
-                const found = (favoritePromotionsMock as FavoritePromotion[]).find(
-                    (f) => f.user_id === Number(userId) && f.promotion_id === Number(promotionId)
-                );
-                if (!found) {
-                    throw new Error('Promoción favorita no encontrada en datos mock');
-                }
-                return found;
-            }
-        },
+    const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
+        queryKey: mockOnly ? ['favorite-promotions', userId, promotionId, 'mock'] : ['favorite-promotions', userId, promotionId],
+        queryFn: () => getEntity<FavoritePromotion>(
+            endpoint,
+            favoritePromotionsMock as FavoritePromotion[],
+            (entity) => entity.userId === Number(userId) && entity.promotionId === Number(promotionId),
+            mockOnly
+        ),
         enabled: Boolean(userId && promotionId),
+        retry: false
     });
+
+    const favoritePromotion = result?.data;
+    const isMock = result?.source === 'mock';
 
     const deleteMutation = useMutation<void, Error>({
-        mutationFn: async (): Promise<void> => {
-            try {
-                const response = await fetch(`${API_URL}/favorite-promotions/${userId}/${promotionId}`, {
-                    method: 'DELETE',
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Error al eliminar el favorito');
-                }
-            } catch {
-                console.warn('Backend no disponible, simulando borrado de promoción favorita');
-            }
-        },
+        mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['favorite-promotions'] });
+            void queryClient.invalidateQueries({ queryKey: ['favorite-promotions'] });
             navigate('/favorite-promotions');
-        },
+        }
     });
 
-    if (isLoading) return <p className="status-loading">Cargando detalle del favorito...</p>;
-    if (isError || !favoritePromotion) return <div className="status-error">Error: {error?.message}</div>;
+    if (isLoading) return <p className="status-loading">Cargando detalle...</p>;
+    if (isError || !favoritePromotion) {
+        return (
+            <section className="detail-page">
+                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+                <Link to="/favorite-promotions" className="btn-back">← Volver</Link>
+            </section>
+        );
+    }
 
     return (
         <section className="detail-page">
-            <h1>Detalle de la Promoción Favorita</h1>
+            {isMock && (
+                <MockNotice
+                    onRetry={() => {
+                        if (mockOnly) navigate('/favorite-promotions');
+                        else void refetch();
+                    }}
+                    retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined}
+                    isFetching={isFetching}
+                />
+            )}
 
+            <h1>Detalle de Promoción favorita #{favoritePromotion.userId} · #{favoritePromotion.promotionId}</h1>
             <ul className="detail-list">
-                <li><strong>User ID:</strong> {favoritePromotion.user_id}</li>
-                <li><strong>Promotion ID:</strong> {favoritePromotion.promotion_id}</li>
+                <li><strong>Usuario ID:</strong> {favoritePromotion.userId}</li>
+                <li><strong>Promoción ID:</strong> {favoritePromotion.promotionId}</li>
             </ul>
 
             {deleteMutation.isError && (
-                <div className="status-error">Error al eliminar: {deleteMutation.error?.message}</div>
+                <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>
             )}
 
             <div className="detail-actions">
                 <Link to="/favorite-promotions" className="btn-back">← Volver</Link>
-                <Link
-                    to={`/favorite-promotions/edit/${favoritePromotion.user_id}/${favoritePromotion.promotion_id}`}
-                    className="btn-edit"
-                >
-                    Editar
-                </Link>
                 <button
                     type="button"
                     className="btn-delete"
-                    disabled={deleteMutation.isPending}
+                    disabled={isMock || isFetching || deleteMutation.isPending}
                     onClick={() => {
-                        if (confirm(`¿Seguro que quieres quitar la promoción #${favoritePromotion.promotion_id} de favoritos del usuario #${favoritePromotion.user_id}?`)) {
+                        if (!isMock && !isFetching && confirm('¿Seguro que quieres eliminar este registro?')) {
                             deleteMutation.mutate();
                         }
                     }}
                 >
-                    {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar favorito'}
+                    {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar'}
                 </button>
             </div>
         </section>

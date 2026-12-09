@@ -2,46 +2,42 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { FavoritePromotion } from '../../types/FavoritePromotion';
 import { FavoritePromotionCard } from '../../components/favorite-promotions/FavoritePromotionCard';
+import MockNotice from '../../components/common/MockNotice';
 import favoritePromotionsMock from '../../data/favorite-promotions.json';
+import { getEntities } from '../../client/entityApi';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Lista promociones favoritas reales o simulados si falla la conexión.
+ * @returns Listado de entidades.
+ */
 export default function AllFavoritePromotionsPage() {
-    const { data: favoritePromotions, isLoading, isError, error } = useQuery<FavoritePromotion[], Error>({
+    const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['favorite-promotions'],
-        queryFn: async (): Promise<FavoritePromotion[]> => {
-            try {
-                const response = await fetch(`${API_URL}/favorite-promotions/`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Error al obtener las promociones favoritas');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, cargando datos mock de favorite-promotions.json');
-                return favoritePromotionsMock as FavoritePromotion[];
-            }
-        },
+        queryFn: () => getEntities<FavoritePromotion>('/favorite-promotions/', favoritePromotionsMock as FavoritePromotion[]),
+        retry: false
     });
 
+    const favoritePromotions = result?.data;
+    const isMock = result?.source === 'mock';
+
     if (isLoading) return <p className="status-loading">Cargando promociones favoritas...</p>;
-    if (isError) return <div className="status-error">Error: {error?.message}</div>;
+    if (isError) return <div className="status-error" role="alert">Error: {error.message}</div>;
 
     return (
         <section className="list-page">
+            {isMock && <MockNotice onRetry={() => void refetch()} isFetching={isFetching} />}
+
             <div className="list-header">
-                <h1>Listado de Favorite Promotions</h1>
-                <Link to="/favorite-promotions/new" className="btn-create">+ Añadir favorito</Link>
+                <h1>Listado de Promociones favoritas</h1>
+                <Link to="/favorite-promotions/new" className="btn-create">+ Insertar promoción favorita</Link>
             </div>
 
-            {favoritePromotions && favoritePromotions.length === 0 ? (
-                <p className="empty-state">No hay promociones favoritas disponibles.</p>
+            {favoritePromotions?.length === 0 ? (
+                <p className="empty-state">No hay registros disponibles.</p>
             ) : (
                 <div className="cards-grid">
-                    {favoritePromotions?.map((fav) => (
-                        <FavoritePromotionCard key={`${fav.user_id}-${fav.promotion_id}`} favoritePromotion={fav} />
+                    {favoritePromotions?.map((favoritePromotion) => (
+                        <FavoritePromotionCard key={`${favoritePromotion.userId}-${favoritePromotion.promotionId}`} favoritePromotion={favoritePromotion} isMock={isMock} />
                     ))}
                 </div>
             )}

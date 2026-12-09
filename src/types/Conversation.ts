@@ -1,6 +1,15 @@
+/** Representa una conversación entre usuarios. */
 export interface Conversation {
-    conversation_id: number;
-    item_id: number;
-    buyer_id: number;
-    started_at: string;
+
+    /** Identificador de la conversación. */
+    conversationId: number;
+
+    /** Identificador del artículo. */
+    itemId: number;
+
+    /** Identificador del comprador. */
+    buyerId: number;
+
+    /** Fecha y hora de inicio. */
+    startedAt: string;
 }

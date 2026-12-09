@@ -1,117 +1,96 @@
-import type { SubmitEvent } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import type { FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Role } from '../../types/Role';
 import type { RoleInput } from '../../types/RoleInput';
 import rolesMock from '../../data/roles.json';
+import { getEntity, saveEntity } from '../../client/entityApi';
+import MockNotice from '../../components/common/MockNotice';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Edita los atributos admitidos por el backend para rol.
+ * @returns Formulario de actualización de registros reales.
+ */
 export default function UpdateRolePage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const endpoint = `/roles/${id}`;
 
-    const { data: role, isLoading, isError, error } = useQuery<Role, Error>({
+    const { data: result, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['roles', id],
-        queryFn: async (): Promise<Role> => {
-            try {
-                const response = await fetch(`${API_URL}/roles/${id}`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Rol no encontrado');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, cargando rol de roles.json para editar');
-                const found = (rolesMock as Role[]).find((r) => r.role_id === Number(id));
-                if (!found) {
-                    throw new Error('Rol no encontrado en datos mock');
-                }
-                return found;
-            }
-        },
+        queryFn: () => getEntity<Role>(endpoint, rolesMock as Role[], (entity) => entity.roleId === Number(id)),
         enabled: Boolean(id),
+        retry: false
     });
 
-    const updateMutation = useMutation<Role, Error, RoleInput>({
-        mutationFn: async (updatedRole: RoleInput): Promise<Role> => {
-            try {
-                const response = await fetch(`${API_URL}/roles/${id}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(updatedRole),
-                });
+    const role = result?.data;
+    const isMock = result?.source === 'mock';
 
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(
-                        Array.isArray(errorData.message)
-                            ? errorData.message.join(', ')
-                            : errorData.message || 'Error al actualizar el rol'
-                    );
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, simulando actualización de rol');
-                return {
-                    role_id: Number(id),
-                    ...updatedRole,
-                };
-            }
-        },
+    const mutation = useMutation<Role, Error, RoleInput>({
+        mutationFn: (updatedEntity) => saveEntity<Role>(endpoint, 'PUT', updatedEntity),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['roles'] });
+            void queryClient.invalidateQueries({ queryKey: ['roles'] });
             navigate(`/roles/${id}`);
-        },
+        }
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-
-        const updatedRole: RoleInput = {
-            name: String(formData.get('name') ?? ''),
+    /**
+     * Envía únicamente los atributos editables al servidor.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (isMock || isFetching || mutation.isPending || !role) return;
+        const formData = new FormData(event.currentTarget);
+        const updatedEntity: RoleInput = {
+            name: String(formData.get('name') ?? '').trim(),
         };
-
-        updateMutation.mutate(updatedRole);
+        mutation.mutate(updatedEntity);
     };
 
-    if (isLoading) return <p className="status-loading">Cargando datos del rol...</p>;
-    if (isError || !role) return <div className="status-error">Error: {error?.message}</div>;
+    if (isLoading) return <p className="status-loading">Cargando datos...</p>;
+    if (isError || !role) {
+        return (
+            <section className="form-page">
+                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+                <Link to="/roles" className="form-back-link">← Volver al listado</Link>
+            </section>
+        );
+    }
+
+    if (isMock) {
+        return (
+            <section className="form-page">
+                <MockNotice
+                    onRetry={() => navigate('/roles')}
+                    retryLabel="Volver al listado y reintentar"
+                    isFetching={isFetching}
+                />
+                <p>No se pueden editar datos simulados.</p>
+                <Link to="/roles" className="form-back-link">← Volver al listado</Link>
+            </section>
+        );
+    }
 
     return (
         <section className="form-page">
-            <h1>Editar Rol #{role.role_id}</h1>
+            <h1>Editar rol #{role.roleId}</h1>
 
-            {updateMutation.isError && (
-                <div className="status-error">Error al actualizar: {updateMutation.error?.message}</div>
+            {mutation.isError && (
+                <div className="status-error" role="alert">Error al actualizar: {mutation.error.message}</div>
             )}
 
-            <form onSubmit={handleSubmit} className="entity-form">
+            <form key={role.roleId} onSubmit={handleSubmit} className="entity-form">
                 <label htmlFor="name">Nombre del rol:</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    maxLength={100}
-                    defaultValue={role.name}
-                    required
-                />
+                <input type="text" id="name" name="name" defaultValue={role.name} maxLength={100} required />
 
-                <button type="submit" className="btn-submit" disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? 'Guardando...' : 'Actualizar rol'}
+                <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
+                    {mutation.isPending ? 'Guardando...' : 'Actualizar'}
                 </button>
             </form>
 
-            <Link to={`/roles/${role.role_id}`} className="form-back-link">
-                ← Cancelar y volver
-            </Link>
+            <Link to={`/roles/${id}`} className="form-back-link">← Cancelar y volver</Link>
         </section>
     );
 }

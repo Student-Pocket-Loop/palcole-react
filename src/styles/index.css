@@ -134,3 +134,26 @@ button:disabled {
     border: 2px solid #86efac;
     font-weight: 700;
 }
+
+.mock-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    background-color: #fff3cd;
+    border: 1px solid #e6c46a;
+    border-radius: 8px;
+    color: #856404;
+}
+
+.mock-notice button {
+    background-color: transparent;
+    border: 1px solid #856404;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: inherit;
+    cursor: pointer;
+}
