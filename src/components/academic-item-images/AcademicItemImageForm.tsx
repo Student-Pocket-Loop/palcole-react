@@ -18,6 +18,7 @@ interface AcademicItemImageFormProps {
  * @returns Formulario y resultado de la subida.
  */
 export default function AcademicItemImageForm({ itemId, existingCount, isFetching }: AcademicItemImageFormProps) {
+    /** Calcula cuántas imágenes adicionales admite el artículo sin superar el máximo. */
     const remaining = Math.max(0, MAX_IMAGES_PER_ITEM - existingCount);
 
     /**

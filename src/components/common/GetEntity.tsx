@@ -76,22 +76,28 @@ export default function GetEntity({
 
     const queryClient = useQueryClient();
 
+    /** Impide la edición y el borrado de registros simulados. */
     const readOnly = MOCK_MODE || isMock;
 
+    /** Prefijo que permite identificar las consultas activas de esta entidad. */
     const entityName = detailPath.split('/')[1];
 
+    /** Indica si se está consultando algún registro o listado de esta entidad. */
     const isFetching = useIsFetching({
         queryKey: [entityName]
     }) > 0;
 
+    /** Indica si hay una eliminación de entidad en curso en cualquier tarjeta. */
     const isDeleting = useIsMutating({
         mutationKey: ['delete-entity']
     }) > 0;
 
+    /** Mutación DELETE que realiza el borrado autorizado y actualiza las consultas. */
     const deleteMutation = useMutation<void, Error>({
 
         mutationKey: ['delete-entity'],
 
+        /** Comprueba la procedencia y el estado del registro antes de efectuar la petición. */
         mutationFn: () => {
 
             if (readOnly || !canDelete) {
@@ -110,6 +116,7 @@ export default function GetEntity({
 
         retry: false,
 
+        /** Invalida la caché tras el borrado para actualizar también las entidades relacionadas. */
         onSuccess: async () => {
 
             // Actualiza las entidades y sus posibles relaciones.
@@ -117,6 +124,7 @@ export default function GetEntity({
         }
     });
 
+    /** Bloquea temporalmente las acciones durante una consulta o una eliminación. */
     const busy =
         isFetching ||
         isDeleting ||
@@ -124,6 +132,7 @@ export default function GetEntity({
 
     /**
      * Confirma la eliminación y ejecuta la petición DELETE.
+     * @returns No devuelve ningún valor.
      */
     const handleDelete = (): void => {
 

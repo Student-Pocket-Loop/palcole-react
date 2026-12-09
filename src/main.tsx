@@ -9,6 +9,10 @@ import './styles/DetailPage.css';
 import './styles/Form.css';
 import App from './App.tsx';
 
+/**
+ * Punto de entrada: monta App en el elemento raíz del HTML.
+ * StrictMode habilita comprobaciones adicionales de React en desarrollo.
+ */
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <App />

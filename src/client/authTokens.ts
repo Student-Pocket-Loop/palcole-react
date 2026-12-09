@@ -9,12 +9,18 @@ const EXPIRES_AT_KEY = 'access_token_expires_at';
 /** Evento utilizado para informar al Context de una sesión inválida. */
 export const SESSION_EXPIRED_EVENT = 'palcole:session-expired';
 
-/** @returns Token de acceso guardado o null. */
+/**
+ * Lee el token de acceso desde localStorage.
+ * @returns Token de acceso guardado o null.
+ */
 export function getAccessToken(): string | null {
     return localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-/** @returns Token de renovación guardado o null. */
+/**
+ * Lee el token de renovación desde localStorage.
+ * @returns Token de renovación guardado o null.
+ */
 export function getRefreshToken(): string | null {
     return localStorage.getItem(REFRESH_TOKEN_KEY);
 }
@@ -31,6 +37,8 @@ export function accessTokenExpired(): boolean {
 /**
  * Guarda los tokens devueltos por la API, nunca las credenciales del formulario.
  * @param data Respuesta del backend.
+ * @returns No devuelve ningún valor.
+ * @throws Error si los tokens o la duración no son válidos.
  */
 export function saveTokens(data: AuthResponse): void {
     if (!data.access_token || !data.refresh_token || !Number.isFinite(data.expires_in) || data.expires_in <= 0) {
@@ -41,14 +49,20 @@ export function saveTokens(data: AuthResponse): void {
     localStorage.setItem(EXPIRES_AT_KEY, String(Date.now() + data.expires_in * 1000));
 }
 
-/** Elimina los tokens y su fecha de expiración. */
+/**
+ * Elimina los tokens y su fecha de expiración.
+ * @returns No devuelve ningún valor.
+ */
 export function clearTokens(): void {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(EXPIRES_AT_KEY);
 }
 
-/** Elimina una sesión inválida y avisa al Context. */
+/**
+ * Elimina una sesión inválida y avisa al Context mediante un evento.
+ * @returns No devuelve ningún valor.
+ */
 export function expireSession(): void {
     clearTokens();
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));

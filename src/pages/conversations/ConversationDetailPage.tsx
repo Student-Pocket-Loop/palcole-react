@@ -15,13 +15,18 @@ import MockNotice from '../../components/common/MockNotice';
 export default function ConversationDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
+    /** Conserva el origen simulado al navegar, sin confundir identificadores locales y reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    /** Ruta del recurso consultado en la API de Spring Boot. */
     const endpoint = `/conversations/${id}`;
+    /** Ruta de regreso al listado correspondiente. */
     const listPath = '/conversations';
+    /** Valida los identificadores de la ruta antes de consultar el servidor. */
     const validIds = Number.isSafeInteger(Number(id)) && Number(id) > 0;
 
+    /** Consulta del detalle con sus estados de carga, error y actualización. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['conversations', id, 'mock'] : ['conversations', id],
         queryFn: () => getEntity<Conversation>(endpoint, conversationsMock as Conversation[],
@@ -30,8 +35,10 @@ export default function ConversationDetailPage() {
         retry: false
     });
     const conversation = result?.data;
+    /** Identifica los registros de solo lectura recuperados de los JSON. */
     const isMock = mockOnly || result?.source === 'mock';
 
+    /** Mutación DELETE que elimina el registro real e invalida las consultas relacionadas. */
     const deleteMutation = useMutation<void, Error>({
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         retry: false,
@@ -40,6 +47,7 @@ export default function ConversationDetailPage() {
             navigate(listPath);
         }
     });
+    /** Bloquea las escrituras mientras se consulta o modifica el registro, o si es simulado. */
     const busy = isMock || isFetching || deleteMutation.isPending || deleteMutation.isSuccess;
 
     if (isLoading) return <p className="status-loading">Cargando detalle...</p>;

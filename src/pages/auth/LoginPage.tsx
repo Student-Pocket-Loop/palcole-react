@@ -8,13 +8,17 @@ import { useAuth } from '../../hooks/useAuth';
  */
 export default function LoginPage() {
     const { login, isLoggingIn, sessionError } = useAuth();
+    /** Nombre de usuario introducido en el formulario de acceso. */
     const [username, setUsername] = useState('');
+    /** Contraseña introducida en memoria durante el login; no se guarda en localStorage. */
     const [password, setPassword] = useState('');
+    /** Mensaje de error local del formulario. */
     const [error, setError] = useState('');
 
     /**
      * Valida las credenciales y solicita el inicio de sesión al Context.
      * @param event Evento de envío del formulario.
+     * @returns Promesa que finaliza cuando termina la solicitud.
      */
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

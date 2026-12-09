@@ -19,14 +19,18 @@ interface UserFormProps {
  * @returns Formulario con los roles reales y estado de la operación.
  */
 export default function UserForm({ user }: UserFormProps) {
+    /** Distingue la creación de una cuenta de su actualización administrativa. */
     const isEditing = user !== undefined;
+    /** Consulta exclusivamente los roles reales disponibles para el selector. */
     const rolesQuery = useQuery({
         queryKey: ['roles', 'options'],
         queryFn: getAvailableRoles,
         enabled: !MOCK_MODE,
         retry: false
     });
+    /** Roles devueltos por la consulta; array vacío mientras no hay datos. */
     const roles = rolesQuery.data ?? [];
+    /** Rol actual al editar o rol USER por defecto cuando se crea una cuenta. */
     const defaultRoleId = user?.rolesRoleId ??
         roles.find(role => role.name === 'USER')?.roleId ?? '';
 

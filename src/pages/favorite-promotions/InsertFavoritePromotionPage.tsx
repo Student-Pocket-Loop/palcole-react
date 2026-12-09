@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom';
 import FavoritePromotionForm from '../../components/favorite-promotions/FavoritePromotionForm';
 
+/**
+ * Permite asociar una promoción favorita a un usuario.
+ * El formulario delega el envío y sus estados en CrearEntidad.
+ * @returns Página de creación y enlace de regreso al listado.
+ */
 export default function InsertFavoritePromotionPage() {
     return (
         <section className="form-page">

@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom';
 import FavoriteItemForm from '../../components/favorite-items/FavoriteItemForm';
 
+/**
+ * Permite asociar un artículo favorito a un usuario.
+ * El formulario delega el envío y sus estados en CrearEntidad.
+ * @returns Página de creación y enlace de regreso al listado.
+ */
 export default function InsertFavoriteItemPage() {
     return (
         <section className="form-page">

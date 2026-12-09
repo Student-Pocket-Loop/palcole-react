@@ -15,8 +15,10 @@ export default function UpdatePromotionPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    /** Endpoint real utilizado para consultar y actualizar el registro. */
     const endpoint = `/promotions/${id}`;
 
+    /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['promotions', id],
         queryFn: () => getEntity<Promotion>(endpoint, promotionsMock as Promotion[], (entity) => entity.promotionId === Number(id)),
@@ -25,8 +27,10 @@ export default function UpdatePromotionPage() {
     });
 
     const promotion = result?.data;
+    /** Identifica si el registro recuperado pertenece al respaldo simulado. */
     const isMock = result?.source === 'mock';
 
+    /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<Promotion, Error, PromotionInput>({
         mutationFn: (updatedEntity) => saveEntity<Promotion>(endpoint, 'PUT', updatedEntity),
         onSuccess: () => {
@@ -38,6 +42,7 @@ export default function UpdatePromotionPage() {
     /**
      * Envía únicamente los atributos editables al servidor.
      * @param event Evento de envío del formulario.
+     * @returns No devuelve ningún valor.
      */
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

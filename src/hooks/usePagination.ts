@@ -69,12 +69,15 @@ export default function usePagination<T>(
     initialPage: number = 0
 ): UsePaginationResult<T> {
 
+    /** Página solicitada por el usuario; Spring numera las páginas desde cero. */
     const [requestedPage, setPage] = useState(initialPage);
 
+    /** Prefijo de la clave de caché, compatible con la invalidación de los listados. */
     const entityName = url.split('?')[0]
         .split('/')
         .filter(Boolean)[0];
 
+    /** Consulta paginada con respaldo mock y clave dependiente del endpoint, página y tamaño. */
     const query = useQuery({
         queryKey: [
             entityName,
@@ -84,6 +87,7 @@ export default function usePagination<T>(
             size
         ],
 
+        /** Recupera la página solicitada y consulta la última válida si el total se ha reducido. */
         queryFn: async () => {
             const result = await getEntitiesPage<T>(
                 url,
@@ -114,15 +118,21 @@ export default function usePagination<T>(
         retry: false
     });
 
+    /** Número de la página realmente recibida, que puede diferir de la solicitada. */
     const page = query.data?.data.number ?? requestedPage;
+    /** Cantidad de páginas comunicada por el backend o calculada para los mocks. */
     const totalPages = query.data?.data.totalPages ?? 0;
+    /** Número total de registros disponibles, no solo los visibles. */
     const totalElements = query.data?.data.totalElements ?? 0;
 
+    /** Indica si los datos cargados permiten retroceder una página. */
     const hasPreviousPage = Boolean(query.data) && page > 0;
+    /** Indica si queda alguna página posterior a la visible. */
     const hasNextPage = page < totalPages - 1;
 
     /**
      * Retrocede una página respetando el límite inferior.
+     * @returns No devuelve ningún valor.
      */
     const handlePreviousPageChange = (): void => {
         if (hasPreviousPage && !query.isFetching && !query.isError) {
@@ -132,6 +142,7 @@ export default function usePagination<T>(
 
     /**
      * Avanza una página respetando el límite superior.
+     * @returns No devuelve ningún valor.
      */
     const handleNextPageChange = (): void => {
         if (hasNextPage && !query.isFetching && !query.isError) {
@@ -141,6 +152,7 @@ export default function usePagination<T>(
 
     /**
      * Vuelve a consultar los datos de la página.
+     * @returns No devuelve ningún valor.
      */
     const refetch = (): void => {
         void query.refetch();

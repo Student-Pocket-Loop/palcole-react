@@ -29,6 +29,7 @@ function readInput(formData: FormData): ReviewInput {
  */
 export default function ReviewForm() {
     const [searchParams] = useSearchParams();
+    /** Identificador opcional recibido desde el detalle de una transacción completada. */
     const transactionId = Number(searchParams.get('transactionId'));
     return (
         <>
