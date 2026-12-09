@@ -1,4 +1,9 @@
+/** Representa un artículo guardado como favorito. */
 export interface FavoriteItem {
-    user_id: number;
-    item_id: number;
+
+    /** Identificador del usuario. */
+    userId: number;
+
+    /** Identificador del artículo. */
+    itemId: number;
 }

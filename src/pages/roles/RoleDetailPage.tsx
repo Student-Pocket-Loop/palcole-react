@@ -1,90 +1,95 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Role } from '../../types/Role';
 import rolesMock from '../../data/roles.json';
+import { getEntity } from '../../client/entityApi';
+import { apiRequest } from '../../client/apiRequest';
+import MockNotice from '../../components/common/MockNotice';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Consulta el detalle de rol y permite eliminar registros reales.
+ * @returns Detalle de la entidad seleccionada.
+ */
 export default function RoleDetailPage() {
     const { id } = useParams<{ id: string }>();
+    const [searchParams] = useSearchParams();
+    const mockOnly = searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const endpoint = `/roles/${id}`;
 
-    const { data: role, isLoading, isError, error } = useQuery<Role, Error>({
-        queryKey: ['roles', id],
-        queryFn: async (): Promise<Role> => {
-            try {
-                const response = await fetch(`${API_URL}/roles/${id}`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Rol no encontrado');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, buscando rol en roles.json');
-                const found = (rolesMock as Role[]).find((r) => r.role_id === Number(id));
-                if (!found) {
-                    throw new Error('Rol no encontrado en datos mock');
-                }
-                return found;
-            }
-        },
+    const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
+        queryKey: mockOnly ? ['roles', id, 'mock'] : ['roles', id],
+        queryFn: () => getEntity<Role>(
+            endpoint,
+            rolesMock as Role[],
+            (entity) => entity.roleId === Number(id),
+            mockOnly
+        ),
         enabled: Boolean(id),
+        retry: false
     });
+
+    const role = result?.data;
+    const isMock = result?.source === 'mock';
 
     const deleteMutation = useMutation<void, Error>({
-        mutationFn: async (): Promise<void> => {
-            try {
-                const response = await fetch(`${API_URL}/roles/${id}`, {
-                    method: 'DELETE',
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Error al eliminar el rol');
-                }
-            } catch {
-                console.warn('Backend no disponible, simulando borrado de rol');
-            }
-        },
+        mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['roles'] });
+            void queryClient.invalidateQueries({ queryKey: ['roles'] });
             navigate('/roles');
-        },
+        }
     });
 
-    if (isLoading) return <p className="status-loading">Cargando detalle del rol...</p>;
-    if (isError || !role) return <div className="status-error">Error: {error?.message}</div>;
+    if (isLoading) return <p className="status-loading">Cargando detalle...</p>;
+    if (isError || !role) {
+        return (
+            <section className="detail-page">
+                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+                <Link to="/roles" className="btn-back">← Volver</Link>
+            </section>
+        );
+    }
 
     return (
         <section className="detail-page">
-            <h1>Detalle del Rol #{role.role_id}</h1>
+            {isMock && (
+                <MockNotice
+                    onRetry={() => {
+                        if (mockOnly) navigate('/roles');
+                        else void refetch();
+                    }}
+                    retryLabel={mockOnly ? 'Volver al listado y reintentar' : undefined}
+                    isFetching={isFetching}
+                />
+            )}
 
+            <h1>Detalle de Rol #{role.roleId}</h1>
             <ul className="detail-list">
-                <li><strong>ID:</strong> {role.role_id}</li>
+                <li><strong>ID:</strong> {role.roleId}</li>
                 <li><strong>Nombre:</strong> {role.name}</li>
             </ul>
 
             {deleteMutation.isError && (
-                <div className="status-error">Error al eliminar: {deleteMutation.error?.message}</div>
+                <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>
             )}
 
             <div className="detail-actions">
                 <Link to="/roles" className="btn-back">← Volver</Link>
-                <Link to={`/roles/edit/${role.role_id}`} className="btn-edit">Editar</Link>
+                {!isMock && !isFetching && (
+                    <Link to={`/roles/edit/${role.roleId}`} className="btn-edit">Editar</Link>
+                )}
                 <button
                     type="button"
                     className="btn-delete"
-                    disabled={deleteMutation.isPending}
+                    disabled={isMock || isFetching || deleteMutation.isPending}
                     onClick={() => {
-                        if (confirm(`¿Seguro que quieres eliminar el rol "${role.name}"?`)) {
+                        if (!isMock && !isFetching && confirm('¿Seguro que quieres eliminar este registro?')) {
                             deleteMutation.mutate();
                         }
                     }}
                 >
-                    {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar rol'}
+                    {deleteMutation.isPending ? 'Eliminando...' : 'Eliminar'}
                 </button>
             </div>
         </section>

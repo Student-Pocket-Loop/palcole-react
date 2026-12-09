@@ -1,33 +1,36 @@
-import { Link } from "react-router-dom";
-import type { Conversation } from "../../types/Conversation";
+import { Link } from 'react-router-dom';
+import type { Conversation } from '../../types/Conversation';
 
+/** Propiedades de la tarjeta de conversación. */
 interface ConversationCardProps {
+    /** Entidad que se muestra. */
     conversation: Conversation;
+    /** Indica si la entidad procede del archivo JSON. */
+    isMock?: boolean;
 }
 
-export function ConversationCard({ conversation }: ConversationCardProps) {
+/**
+ * Muestra un resumen de la entidad y sus acciones disponibles.
+ * @param props Entidad y procedencia.
+ * @returns Tarjeta de conversación.
+ */
+export function ConversationCard({ conversation, isMock = false }: ConversationCardProps) {
     return (
         <article className="entity-card">
             <div className="card-header">
-                <h3 className="card-title">Conversación</h3>
-                <span className="card-badge">#{conversation.conversation_id}</span>
+                <h3 className="card-title">{'Conversación'}</h3>
+                <span className="card-badge">#{conversation.conversationId}</span>
             </div>
 
             <div className="card-body">
-                <p>
-                    <strong>Item ID:</strong> {conversation.item_id} | <strong>Comprador (Buyer ID):</strong> {conversation.buyer_id}
-                </p>
-                <p>
-                    <strong>Iniciada el:</strong> {conversation.started_at}
-                </p>
+                <p><strong>Artículo ID:</strong> {conversation.itemId}</p>
+                <p><strong>Comprador ID:</strong> {conversation.buyerId}</p>
+                <p><strong>Fecha de inicio:</strong> {conversation.startedAt}</p>
             </div>
 
             <div className="card-actions">
-                <Link to={`/conversations/${conversation.conversation_id}`} className="card-link">
+                <Link to={`/conversations/${conversation.conversationId}${isMock ? '?mock=1' : ''}`} className="card-link">
                     Ver detalle
-                </Link>
-                <Link to={`/conversations/edit/${conversation.conversation_id}`} className="card-link">
-                    Editar
                 </Link>
             </div>
         </article>

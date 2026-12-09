@@ -2,46 +2,42 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { User } from '../../types/User';
 import { UserCard } from '../../components/users/UserCard';
+import MockNotice from '../../components/common/MockNotice';
 import usersMock from '../../data/users.json';
+import { getEntities } from '../../client/entityApi';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Lista usuarios reales o simulados si falla la conexión.
+ * @returns Listado de entidades.
+ */
 export default function AllUsersPage() {
-    const { data: users, isLoading, isError, error } = useQuery<User[], Error>({
+    const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['users'],
-        queryFn: async (): Promise<User[]> => {
-            try {
-                const response = await fetch(`${API_URL}/users/`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Error al obtener los usuarios');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, cargando datos mock de users.json');
-                return usersMock as User[];
-            }
-        },
+        queryFn: () => getEntities<User>('/users/', usersMock as User[]),
+        retry: false
     });
 
+    const users = result?.data;
+    const isMock = result?.source === 'mock';
+
     if (isLoading) return <p className="status-loading">Cargando usuarios...</p>;
-    if (isError) return <div className="status-error">Error: {error?.message}</div>;
+    if (isError) return <div className="status-error" role="alert">Error: {error.message}</div>;
 
     return (
         <section className="list-page">
+            {isMock && <MockNotice onRetry={() => void refetch()} isFetching={isFetching} />}
+
             <div className="list-header">
                 <h1>Listado de Usuarios</h1>
                 <Link to="/users/new" className="btn-create">+ Insertar usuario</Link>
             </div>
 
-            {users && users.length === 0 ? (
-                <p className="empty-state">No hay usuarios disponibles.</p>
+            {users?.length === 0 ? (
+                <p className="empty-state">No hay registros disponibles.</p>
             ) : (
                 <div className="cards-grid">
                     {users?.map((user) => (
-                        <UserCard key={user.user_id} user={user} />
+                        <UserCard key={user.userId} user={user} isMock={isMock} />
                     ))}
                 </div>
             )}

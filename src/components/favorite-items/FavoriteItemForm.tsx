@@ -1,79 +1,56 @@
-import type { SubmitEvent } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import type { FormEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FavoriteItem } from '../../types/FavoriteItem';
 import type { FavoriteItemInput } from '../../types/FavoriteItemInput';
+import { saveEntity } from '../../client/entityApi';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Formulario para crear artículo favorito en el backend.
+ * @returns Formulario y estado de la operación.
+ */
 export default function FavoriteItemForm() {
-    const { mutate, data, isPending, isError, error, isSuccess } = useMutation<
-        FavoriteItem,
-        Error,
-        FavoriteItemInput
-    >({
-        mutationFn: async (newFavorite: FavoriteItemInput): Promise<FavoriteItem> => {
-            try {
-                const response = await fetch(`${API_URL}/favorite-items/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(newFavorite),
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(
-                        Array.isArray(errorData.message)
-                            ? errorData.message.join(', ')
-                            : errorData.message || 'Error al añadir el item a favoritos'
-                    );
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, simulando inserción de favorito');
-                return {
-                    ...newFavorite,
-                };
-            }
-        },
+    const queryClient = useQueryClient();
+    const mutation = useMutation<FavoriteItem, Error, FavoriteItemInput>({
+        mutationFn: (newEntity) => saveEntity<FavoriteItem>('/favorite-items/', 'POST', newEntity),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['favorite-items'] });
+        }
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-
-        const newFavorite: FavoriteItemInput = {
-            user_id: Number(formData.get('user_id')),
-            item_id: Number(formData.get('item_id')),
+    /**
+     * Recoge los datos del formulario y solicita la creación real.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (mutation.isPending) return;
+        const formData = new FormData(event.currentTarget);
+        const newEntity: FavoriteItemInput = {
+            userId: Number(formData.get('userId')),
+            itemId: Number(formData.get('itemId')),
         };
-
-        mutate(newFavorite);
+        mutation.mutate(newEntity);
     };
-
-    if (isError) {
-        return <div className="status-error">Error al añadir el favorito: {error?.message}</div>;
-    }
 
     return (
         <>
-            {isSuccess && data ? (
-                <div className="status-success">
-                    ¡Favorito guardado correctamente (Usuario #{data.user_id} - Item #{data.item_id})!
-                </div>
+            {mutation.isError && (
+                <div className="status-error" role="alert">Error al insertar: {mutation.error.message}</div>
+            )}
+            {mutation.isSuccess ? (
+                <div className="status-success" role="status">Registro insertado correctamente en la base de datos.</div>
             ) : (
-                <form onSubmit={handleSubmit} className="entity-form">
-                    <label htmlFor="user_id">User ID:</label>
-                    <input type="number" id="user_id" name="user_id" defaultValue={1} required />
+            <form onSubmit={handleSubmit} className="entity-form">
+                <label htmlFor="userId">Usuario ID:</label>
+                <input type="number" id="userId" name="userId" min={1} required />
 
-                    <label htmlFor="item_id">Item ID:</label>
-                    <input type="number" id="item_id" name="item_id" defaultValue={1} required />
+                <label htmlFor="itemId">Artículo ID:</label>
+                <input type="number" id="itemId" name="itemId" min={1} required />
 
-                    <button type="submit" className="btn-submit" disabled={isPending}>
-                        {isPending ? 'Enviando...' : 'Guardar en favoritos'}
-                    </button>
-                </form>
+                <button type="submit" className="btn-submit" disabled={mutation.isPending}>
+                    {mutation.isPending ? 'Enviando...' : 'Insertar'}
+                </button>
+            </form>
             )}
         </>
     );

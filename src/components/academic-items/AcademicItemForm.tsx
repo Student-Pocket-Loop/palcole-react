@@ -1,138 +1,93 @@
-import type { SubmitEvent } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import type { FormEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AcademicItem } from '../../types/AcademicItem';
 import type { AcademicItemInput } from '../../types/AcademicItemInput';
+import { saveEntity } from '../../client/entityApi';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Formulario para crear artículo académico en el backend.
+ * @returns Formulario y estado de la operación.
+ */
 export default function AcademicItemForm() {
-    const { mutate, data, isPending, isError, error, isSuccess } = useMutation<
-        AcademicItem,
-        Error,
-        AcademicItemInput
-    >({
-        mutationFn: async (newItem: AcademicItemInput): Promise<AcademicItem> => {
-            try {
-                const response = await fetch(`${API_URL}/academic-items/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(newItem),
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(
-                        Array.isArray(errorData.message)
-                            ? errorData.message.join(', ')
-                            : errorData.message || 'Error al introducir el recurso académico'
-                    );
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, simulando inserción de recurso académico');
-                return {
-                    item_id: Math.floor(Math.random() * 1000) + 10,
-                    ...newItem,
-                };
-            }
-        },
+    const queryClient = useQueryClient();
+    const mutation = useMutation<AcademicItem, Error, AcademicItemInput>({
+        mutationFn: (newEntity) => saveEntity<AcademicItem>('/academic-items/', 'POST', newEntity),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['academic-items'] });
+        }
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        const imageUrl = formData.get('image_url');
-        const publishedAt = formData.get('published_at');
-
-        const newItem: AcademicItemInput = {
-            student_id: Number(formData.get('student_id')),
-            category_id: Number(formData.get('category_id')),
-            title: String(formData.get('title') ?? ''),
-            description: String(formData.get('description') ?? ''),
-            price: Number(formData.get('price')),
-            item_condition: String(formData.get('item_condition') ?? ''),
-            listing_type: String(formData.get('listing_type') ?? ''),
-            sale_status: String(formData.get('sale_status') ?? ''),
-            published_at: publishedAt ? new Date(String(publishedAt)).toISOString() : new Date().toISOString(),
-            image_url: imageUrl ? String(imageUrl) : null,
+    /**
+     * Recoge los datos del formulario y solicita la creación real.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (mutation.isPending) return;
+        const formData = new FormData(event.currentTarget);
+        const newEntity: AcademicItemInput = {
+            studentId: Number(formData.get('studentId')),
+            categoryId: Number(formData.get('categoryId')),
+            title: String(formData.get('title') ?? '').trim(),
+            description: String(formData.get('description') ?? '').trim(),
+            price: formData.get('price') === '' ? null : Number(formData.get('price')),
+            itemCondition: String(formData.get('itemCondition') ?? '') as AcademicItemInput['itemCondition'],
+            listingType: String(formData.get('listingType') ?? '') as AcademicItemInput['listingType'],
+            saleStatus: String(formData.get('saleStatus') ?? '') as AcademicItemInput['saleStatus'],
         };
-
-        mutate(newItem);
+        mutation.mutate(newEntity);
     };
-
-    if (isError) {
-        return <div className="status-error">Error al introducir el recurso académico: {error?.message}</div>;
-    }
 
     return (
         <>
-            {isSuccess && data ? (
-                <div className="status-success">
-                    El recurso académico se ha insertado correctamente con ID: {data.item_id}!
-                </div>
+            {mutation.isError && (
+                <div className="status-error" role="alert">Error al insertar: {mutation.error.message}</div>
+            )}
+            {mutation.isSuccess ? (
+                <div className="status-success" role="status">Registro insertado correctamente en la base de datos.</div>
             ) : (
-                <form onSubmit={handleSubmit} className="entity-form">
-                    <label htmlFor="student_id">Student ID:</label>
-                    <input type="number" id="student_id" name="student_id" defaultValue={1} required />
+            <form onSubmit={handleSubmit} className="entity-form">
+                <label htmlFor="studentId">Estudiante ID:</label>
+                <input type="number" id="studentId" name="studentId" min={1} required />
 
-                    <label htmlFor="category_id">Category ID:</label>
-                    <input type="number" id="category_id" name="category_id" defaultValue={1} required />
+                <label htmlFor="categoryId">Categoría ID:</label>
+                <input type="number" id="categoryId" name="categoryId" min={1} required />
 
-                    <label htmlFor="title">Título:</label>
-                    <input type="text" id="title" name="title" maxLength={150} placeholder="Título del recurso" required />
+                <label htmlFor="title">Título:</label>
+                <input type="text" id="title" name="title" maxLength={150} required />
 
-                    <label htmlFor="description">Descripción:</label>
-                    <textarea id="description" name="description" rows={3} placeholder="Descripción detallada" required />
+                <label htmlFor="description">Descripción:</label>
+                <textarea id="description" name="description" rows={3} required />
 
-                    <label htmlFor="price">Precio (€):</label>
-                    <input type="number" id="price" name="price" step="0.01" min="0" defaultValue={0} required />
+                <label htmlFor="price">Precio (€):</label>
+                <input type="number" id="price" name="price" step="0.01" min={0} />
 
-                    <label htmlFor="item_condition">Condición (ENUM):</label>
-                    <input
-                        type="text"
-                        id="item_condition"
-                        name="item_condition"
-                        placeholder="Ej. new, like_new, good, fair"
-                        required
-                    />
+                <label htmlFor="itemCondition">Condición:</label>
+                <select id="itemCondition" name="itemCondition" required>
+                    <option value="NUEVO">Nuevo</option>
+                    <option value="COMO_NUEVO">Como nuevo</option>
+                    <option value="USADO">Usado</option>
+                    <option value="DETERIORADO">Deteriorado</option>
+                </select>
 
-                    <label htmlFor="listing_type">Tipo de anuncio (ENUM):</label>
-                    <input
-                        type="text"
-                        id="listing_type"
-                        name="listing_type"
-                        placeholder="Ej. sale, exchange, donation"
-                        required
-                    />
+                <label htmlFor="listingType">Tipo de anuncio:</label>
+                <select id="listingType" name="listingType" required>
+                    <option value="VENTA">Venta</option>
+                    <option value="INTERCAMBIO">Intercambio</option>
+                    <option value="REGALO">Regalo</option>
+                </select>
 
-                    <label htmlFor="sale_status">Estado de venta (ENUM):</label>
-                    <input
-                        type="text"
-                        id="sale_status"
-                        name="sale_status"
-                        placeholder="Ej. available, reserved, sold"
-                        required
-                    />
+                <label htmlFor="saleStatus">Estado de venta:</label>
+                <select id="saleStatus" name="saleStatus" required>
+                    <option value="DISPONIBLE">Disponible</option>
+                    <option value="RESERVADO">Reservado</option>
+                    <option value="ENTREGADO">Entregado</option>
+                </select>
 
-                    <label htmlFor="published_at">Fecha de publicación:</label>
-                    <input
-                        type="datetime-local"
-                        id="published_at"
-                        name="published_at"
-                        defaultValue={new Date().toISOString().slice(0, 16)}
-                        required
-                    />
-
-                    <label htmlFor="image_url">URL de imagen:</label>
-                    <input type="text" id="image_url" name="image_url" maxLength={150} placeholder="https://..." />
-
-                    <button type="submit" className="btn-submit" disabled={isPending}>
-                        {isPending ? 'Enviando...' : 'Inserta recurso'}
-                    </button>
-                </form>
+                <button type="submit" className="btn-submit" disabled={mutation.isPending}>
+                    {mutation.isPending ? 'Enviando...' : 'Insertar'}
+                </button>
+            </form>
             )}
         </>
     );

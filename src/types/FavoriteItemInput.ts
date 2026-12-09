@@ -1,4 +1,4 @@
-export interface FavoriteItemInput {
-    user_id: number;
-    item_id: number;
-}
+import type { FavoriteItem } from './FavoriteItem';
+
+/** Datos necesarios para añadir un artículo favorito. */
+export type FavoriteItemInput = FavoriteItem;

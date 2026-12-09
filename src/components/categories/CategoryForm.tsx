@@ -1,83 +1,52 @@
-import type { SubmitEvent } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import type { FormEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Category } from '../../types/Category';
 import type { CategoryInput } from '../../types/CategoryInput';
+import { saveEntity } from '../../client/entityApi';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Formulario para crear categoría en el backend.
+ * @returns Formulario y estado de la operación.
+ */
 export default function CategoryForm() {
-    const { mutate, data, isPending, isError, error, isSuccess } = useMutation<
-        Category,
-        Error,
-        CategoryInput
-    >({
-        mutationFn: async (newCategory: CategoryInput): Promise<Category> => {
-            try {
-                const response = await fetch(`${API_URL}/categories/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(newCategory),
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(
-                        Array.isArray(errorData.message)
-                            ? errorData.message.join(', ')
-                            : errorData.message || 'Error al introducir la categoría'
-                    );
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, simulando inserción de categoría');
-                return {
-                    category_id: Math.floor(Math.random() * 1000) + 10,
-                    ...newCategory,
-                };
-            }
-        },
+    const queryClient = useQueryClient();
+    const mutation = useMutation<Category, Error, CategoryInput>({
+        mutationFn: (newEntity) => saveEntity<Category>('/categories/', 'POST', newEntity),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['categories'] });
+        }
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-
-        const newCategory: CategoryInput = {
-            name: String(formData.get('name') ?? ''),
+    /**
+     * Recoge los datos del formulario y solicita la creación real.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (mutation.isPending) return;
+        const formData = new FormData(event.currentTarget);
+        const newEntity: CategoryInput = {
+            name: String(formData.get('name') ?? '').trim(),
         };
-
-        mutate(newCategory);
+        mutation.mutate(newEntity);
     };
-
-    if (isError) {
-        return <div className="status-error">Error al introducir la categoría: {error?.message}</div>;
-    }
 
     return (
         <>
-            {isSuccess && data ? (
-                <div className="status-success">
-                    La categoría se ha insertado correctamente con ID: {data.category_id}!
-                </div>
+            {mutation.isError && (
+                <div className="status-error" role="alert">Error al insertar: {mutation.error.message}</div>
+            )}
+            {mutation.isSuccess ? (
+                <div className="status-success" role="status">Registro insertado correctamente en la base de datos.</div>
             ) : (
-                <form onSubmit={handleSubmit} className="entity-form">
-                    <label htmlFor="name">Nombre de la categoría:</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        maxLength={100}
-                        placeholder="Ej. Apuntes, Libros, Electrónica..."
-                        required
-                    />
+            <form onSubmit={handleSubmit} className="entity-form">
+                <label htmlFor="name">Nombre de la categoría:</label>
+                <input type="text" id="name" name="name" maxLength={100} required />
 
-                    <button type="submit" className="btn-submit" disabled={isPending}>
-                        {isPending ? 'Enviando...' : 'Inserta categoría'}
-                    </button>
-                </form>
+                <button type="submit" className="btn-submit" disabled={mutation.isPending}>
+                    {mutation.isPending ? 'Enviando...' : 'Insertar'}
+                </button>
+            </form>
             )}
         </>
     );

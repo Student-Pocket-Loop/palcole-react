@@ -1,4 +1,9 @@
+/** Representa un rol de usuario. */
 export interface Role {
-    role_id: number;
+
+    /** Identificador único del rol. */
+    roleId: number;
+
+    /** Nombre del rol. */
     name: string;
 }

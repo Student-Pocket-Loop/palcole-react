@@ -1,38 +1,42 @@
-import { Link } from "react-router-dom";
-import type { Promotion } from "../../types/Promotion";
+import { Link } from 'react-router-dom';
+import type { Promotion } from '../../types/Promotion';
 
+/** Propiedades de la tarjeta de promoción. */
 interface PromotionCardProps {
+    /** Entidad que se muestra. */
     promotion: Promotion;
+    /** Indica si la entidad procede del archivo JSON. */
+    isMock?: boolean;
 }
 
-export function PromotionCard({ promotion }: PromotionCardProps) {
+/**
+ * Muestra un resumen de la entidad y sus acciones disponibles.
+ * @param props Entidad y procedencia.
+ * @returns Tarjeta de promoción.
+ */
+export function PromotionCard({ promotion, isMock = false }: PromotionCardProps) {
     return (
         <article className="entity-card">
             <div className="card-header">
                 <h3 className="card-title">{promotion.title}</h3>
-                <span className="card-badge">#{promotion.promotion_id}</span>
+                <span className="card-badge">#{promotion.promotionId}</span>
             </div>
 
             <div className="card-body">
-                <p>
-                    <strong>Precio original:</strong> <s>{promotion.original_price} €</s> |{" "}
-                    <strong>Oferta:</strong> {promotion.discount_price} € (-{promotion.discount_percentage}%)
-                </p>
-                <p>
-                    <strong>Código:</strong> {promotion.promo_code} | <strong>Categoría ID:</strong> {promotion.category_id}
-                </p>
-                <p>
-                    <strong>Validez:</strong> {promotion.start_date?.split("T")[0]} al {promotion.end_date?.split("T")[0]}
-                </p>
+                <p><strong>Precio original:</strong> {`${promotion.originalPrice} €`}</p>
+                <p><strong>Oferta:</strong> {`${promotion.discountPrice} € (-${promotion.discountPercentage}%)`}</p>
+                <p><strong>Código:</strong> {promotion.promoCode ?? 'Sin código'}</p>
+                <p><strong>Categoría ID:</strong> {promotion.categoryId}</p>
+                <p><strong>Validez:</strong> {`${promotion.startDate} al ${promotion.endDate}`}</p>
             </div>
 
             <div className="card-actions">
-                <Link to={`/promotions/${promotion.promotion_id}`} className="card-link">
+                <Link to={`/promotions/${promotion.promotionId}${isMock ? '?mock=1' : ''}`} className="card-link">
                     Ver detalle
                 </Link>
-                <Link to={`/promotions/edit/${promotion.promotion_id}`} className="card-link">
-                    Editar
-                </Link>
+                {!isMock && (
+                    <Link to={`/promotions/edit/${promotion.promotionId}`} className="card-link">Editar</Link>
+                )}
             </div>
         </article>
     );

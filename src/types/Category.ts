@@ -1,4 +1,11 @@
+/**
+ * Representa una categoría de Palcole.
+ */
 export interface Category {
-    category_id: number;
+
+    /** Identificador único de la categoría. */
+    categoryId: number;
+
+    /** Nombre de la categoría. */
     name: string;
 }

@@ -1,13 +1,50 @@
+import type { AcademicItemImage } from './AcademicItemImage';
+
+/** Condiciones de conservación admitidas. */
+export type ItemCondition =
+    'NUEVO' | 'COMO_NUEVO' | 'USADO' | 'DETERIORADO';
+
+/** Tipos de anuncio admitidos. */
+export type ListingType =
+    'VENTA' | 'INTERCAMBIO' | 'REGALO';
+
+/** Estados de disponibilidad admitidos. */
+export type SaleStatus =
+    'DISPONIBLE' | 'RESERVADO' | 'ENTREGADO';
+
+/** Representa un artículo académico. */
 export interface AcademicItem {
-    item_id: number;
-    student_id: number;
-    category_id: number;
+
+    /** Identificador único del artículo. */
+    itemId: number;
+
+    /** Identificador del propietario. */
+    studentId: number;
+
+    /** Identificador de la categoría. */
+    categoryId: number;
+
+    /** Título del artículo. */
     title: string;
+
+    /** Descripción del artículo. */
     description: string;
-    price: number;
-    item_condition: string;
-    listing_type: string;
-    sale_status: string;
-    published_at: string;
-    image_url: string | null;
+
+    /** Precio del artículo. */
+    price: number | null;
+
+    /** Estado de conservación. */
+    itemCondition: ItemCondition;
+
+    /** Tipo de anuncio. */
+    listingType: ListingType;
+
+    /** Estado de disponibilidad. */
+    saleStatus: SaleStatus;
+
+    /** Fecha de publicación. */
+    publishedAt: string;
+
+    /** Imágenes asociadas al artículo. */
+    images: AcademicItemImage[];
 }

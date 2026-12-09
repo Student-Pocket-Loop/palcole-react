@@ -1,160 +1,133 @@
-import type { SubmitEvent } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import type { FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AcademicItem } from '../../types/AcademicItem';
-import type { AcademicItemInput } from '../../types/AcademicItemInput';
+import type { AcademicItemUpdateInput } from '../../types/AcademicItemUpdateInput';
 import academicItemsMock from '../../data/academic-items.json';
+import { getEntity, saveEntity } from '../../client/entityApi';
+import MockNotice from '../../components/common/MockNotice';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Edita los atributos admitidos por el backend para artículo académico.
+ * @returns Formulario de actualización de registros reales.
+ */
 export default function UpdateAcademicItemPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const endpoint = `/academic-items/${id}`;
 
-    const { data: item, isLoading, isError, error } = useQuery<AcademicItem, Error>({
+    const { data: result, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['academic-items', id],
-        queryFn: async (): Promise<AcademicItem> => {
-            try {
-                const response = await fetch(`${API_URL}/academic-items/${id}`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Recurso académico no encontrado');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, cargando recurso de academic-items.json para editar');
-                const found = (academicItemsMock as AcademicItem[]).find((i) => i.item_id === Number(id));
-                if (!found) {
-                    throw new Error('Recurso académico no encontrado en datos mock');
-                }
-                return found;
-            }
-        },
+        queryFn: () => getEntity<AcademicItem>(endpoint, academicItemsMock as AcademicItem[], (entity) => entity.itemId === Number(id)),
         enabled: Boolean(id),
+        retry: false
     });
 
-    const updateMutation = useMutation<AcademicItem, Error, AcademicItemInput>({
-        mutationFn: async (updatedItem: AcademicItemInput): Promise<AcademicItem> => {
-            try {
-                const response = await fetch(`${API_URL}/academic-items/${id}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(updatedItem),
-                });
+    const item = result?.data;
+    const isMock = result?.source === 'mock';
 
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(
-                        Array.isArray(errorData.message)
-                            ? errorData.message.join(', ')
-                            : errorData.message || 'Error al actualizar el recurso académico'
-                    );
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, simulando actualización de recurso académico');
-                return {
-                    item_id: Number(id),
-                    ...updatedItem,
-                };
-            }
-        },
+    const mutation = useMutation<AcademicItem, Error, AcademicItemUpdateInput>({
+        mutationFn: (updatedEntity) => saveEntity<AcademicItem>(endpoint, 'PUT', updatedEntity),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['academic-items'] });
+            void queryClient.invalidateQueries({ queryKey: ['academic-items'] });
             navigate(`/academic-items/${id}`);
-        },
+        }
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        const imageUrl = formData.get('image_url');
-        const publishedAt = formData.get('published_at');
-
-        const updatedItem: AcademicItemInput = {
-            student_id: Number(formData.get('student_id')),
-            category_id: Number(formData.get('category_id')),
-            title: String(formData.get('title') ?? ''),
-            description: String(formData.get('description') ?? ''),
-            price: Number(formData.get('price')),
-            item_condition: String(formData.get('item_condition') ?? ''),
-            listing_type: String(formData.get('listing_type') ?? ''),
-            sale_status: String(formData.get('sale_status') ?? ''),
-            published_at: publishedAt ? new Date(String(publishedAt)).toISOString() : item!.published_at,
-            image_url: imageUrl ? String(imageUrl) : null,
+    /**
+     * Envía únicamente los atributos editables al servidor.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (isMock || isFetching || mutation.isPending || !item) return;
+        const formData = new FormData(event.currentTarget);
+        const updatedEntity: AcademicItemUpdateInput = {
+            categoryId: Number(formData.get('categoryId')),
+            title: String(formData.get('title') ?? '').trim(),
+            description: String(formData.get('description') ?? '').trim(),
+            price: formData.get('price') === '' ? null : Number(formData.get('price')),
+            itemCondition: String(formData.get('itemCondition') ?? '') as AcademicItemUpdateInput['itemCondition'],
+            listingType: String(formData.get('listingType') ?? '') as AcademicItemUpdateInput['listingType'],
+            saleStatus: String(formData.get('saleStatus') ?? '') as AcademicItemUpdateInput['saleStatus'],
         };
-
-        updateMutation.mutate(updatedItem);
+        mutation.mutate(updatedEntity);
     };
 
-    if (isLoading) return <p className="status-loading">Cargando datos del recurso...</p>;
-    if (isError || !item) return <div className="status-error">Error: {error?.message}</div>;
+    if (isLoading) return <p className="status-loading">Cargando datos...</p>;
+    if (isError || !item) {
+        return (
+            <section className="form-page">
+                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+                <Link to="/academic-items" className="form-back-link">← Volver al listado</Link>
+            </section>
+        );
+    }
+
+    if (isMock) {
+        return (
+            <section className="form-page">
+                <MockNotice
+                    onRetry={() => navigate('/academic-items')}
+                    retryLabel="Volver al listado y reintentar"
+                    isFetching={isFetching}
+                />
+                <p>No se pueden editar datos simulados.</p>
+                <Link to="/academic-items" className="form-back-link">← Volver al listado</Link>
+            </section>
+        );
+    }
 
     return (
         <section className="form-page">
-            <h1>Editar Recurso #{item.item_id}</h1>
+            <h1>Editar artículo académico #{item.itemId}</h1>
 
-            {updateMutation.isError && (
-                <div className="status-error">Error al actualizar: {updateMutation.error?.message}</div>
+            {mutation.isError && (
+                <div className="status-error" role="alert">Error al actualizar: {mutation.error.message}</div>
             )}
 
-            <form onSubmit={handleSubmit} className="entity-form">
-                <label htmlFor="student_id">Student ID:</label>
-                <input type="number" id="student_id" name="student_id" defaultValue={item.student_id} required />
-
-                <label htmlFor="category_id">Category ID:</label>
-                <input type="number" id="category_id" name="category_id" defaultValue={item.category_id} required />
+            <form key={item.itemId} onSubmit={handleSubmit} className="entity-form">
+                <label htmlFor="categoryId">Categoría ID:</label>
+                <input type="number" id="categoryId" name="categoryId" defaultValue={item.categoryId} min={1} required />
 
                 <label htmlFor="title">Título:</label>
-                <input type="text" id="title" name="title" maxLength={150} defaultValue={item.title} required />
+                <input type="text" id="title" name="title" defaultValue={item.title} maxLength={150} required />
 
                 <label htmlFor="description">Descripción:</label>
-                <textarea id="description" name="description" rows={3} defaultValue={item.description} required />
+                <textarea id="description" name="description" defaultValue={item.description ?? ''} rows={3} required />
 
                 <label htmlFor="price">Precio (€):</label>
-                <input type="number" id="price" name="price" step="0.01" min="0" defaultValue={item.price} required />
+                <input type="number" id="price" name="price" defaultValue={item.price ?? ''} step="0.01" min={0} />
 
-                <label htmlFor="item_condition">Condición (ENUM):</label>
-                <input type="text" id="item_condition" name="item_condition" defaultValue={item.item_condition} required />
+                <label htmlFor="itemCondition">Condición:</label>
+                <select id="itemCondition" name="itemCondition" defaultValue={item.itemCondition} required>
+                    <option value="NUEVO">Nuevo</option>
+                    <option value="COMO_NUEVO">Como nuevo</option>
+                    <option value="USADO">Usado</option>
+                    <option value="DETERIORADO">Deteriorado</option>
+                </select>
 
-                <label htmlFor="listing_type">Tipo de anuncio (ENUM):</label>
-                <input type="text" id="listing_type" name="listing_type" defaultValue={item.listing_type} required />
+                <label htmlFor="listingType">Tipo de anuncio:</label>
+                <select id="listingType" name="listingType" defaultValue={item.listingType} required>
+                    <option value="VENTA">Venta</option>
+                    <option value="INTERCAMBIO">Intercambio</option>
+                    <option value="REGALO">Regalo</option>
+                </select>
 
-                <label htmlFor="sale_status">Estado de venta (ENUM):</label>
-                <input type="text" id="sale_status" name="sale_status" defaultValue={item.sale_status} required />
+                <label htmlFor="saleStatus">Estado de venta:</label>
+                <select id="saleStatus" name="saleStatus" defaultValue={item.saleStatus} required>
+                    <option value="DISPONIBLE">Disponible</option>
+                    <option value="RESERVADO">Reservado</option>
+                    <option value="ENTREGADO">Entregado</option>
+                </select>
 
-                <label htmlFor="published_at">Fecha de publicación:</label>
-                <input
-                    type="datetime-local"
-                    id="published_at"
-                    name="published_at"
-                    defaultValue={item.published_at ? item.published_at.slice(0, 16) : ''}
-                    required
-                />
-
-                <label htmlFor="image_url">URL de imagen:</label>
-                <input
-                    type="text"
-                    id="image_url"
-                    name="image_url"
-                    maxLength={150}
-                    defaultValue={item.image_url ?? ''}
-                />
-
-                <button type="submit" className="btn-submit" disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? 'Guardando...' : 'Actualizar recurso'}
+                <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
+                    {mutation.isPending ? 'Guardando...' : 'Actualizar'}
                 </button>
             </form>
 
-            <Link to={`/academic-items/${item.item_id}`} className="form-back-link">
-                ← Cancelar y volver
-            </Link>
+            <Link to={`/academic-items/${id}`} className="form-back-link">← Cancelar y volver</Link>
         </section>
     );
 }

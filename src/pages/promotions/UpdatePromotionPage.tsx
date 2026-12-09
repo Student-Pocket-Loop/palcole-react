@@ -1,154 +1,128 @@
-import type { SubmitEvent } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import type { FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Promotion } from '../../types/Promotion';
 import type { PromotionInput } from '../../types/PromotionInput';
 import promotionsMock from '../../data/promotions.json';
+import { getEntity, saveEntity } from '../../client/entityApi';
+import MockNotice from '../../components/common/MockNotice';
 
-const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
-
+/**
+ * Edita los atributos admitidos por el backend para promoción.
+ * @returns Formulario de actualización de registros reales.
+ */
 export default function UpdatePromotionPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const endpoint = `/promotions/${id}`;
 
-    const { data: promotion, isLoading, isError, error } = useQuery<Promotion, Error>({
+    const { data: result, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['promotions', id],
-        queryFn: async (): Promise<Promotion> => {
-            try {
-                const response = await fetch(`${API_URL}/promotions/${id}`);
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || 'Promoción no encontrada');
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, cargando promoción de promotions.json para editar');
-                const found = (promotionsMock as Promotion[]).find((p) => p.promotion_id === Number(id));
-                if (!found) {
-                    throw new Error('Promoción no encontrada en datos mock');
-                }
-                return found;
-            }
-        },
+        queryFn: () => getEntity<Promotion>(endpoint, promotionsMock as Promotion[], (entity) => entity.promotionId === Number(id)),
         enabled: Boolean(id),
+        retry: false
     });
 
-    const updateMutation = useMutation<Promotion, Error, PromotionInput>({
-        mutationFn: async (updatedPromotion: PromotionInput): Promise<Promotion> => {
-            try {
-                const response = await fetch(`${API_URL}/promotions/${id}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(updatedPromotion),
-                });
+    const promotion = result?.data;
+    const isMock = result?.source === 'mock';
 
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(
-                        Array.isArray(errorData.message)
-                            ? errorData.message.join(', ')
-                            : errorData.message || 'Error al actualizar la promoción'
-                    );
-                }
-
-                return await response.json();
-            } catch {
-                console.warn('Backend no disponible, simulando actualización de promoción');
-                return {
-                    promotion_id: Number(id),
-                    ...updatedPromotion,
-                };
-            }
-        },
+    const mutation = useMutation<Promotion, Error, PromotionInput>({
+        mutationFn: (updatedEntity) => saveEntity<Promotion>(endpoint, 'PUT', updatedEntity),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['promotions'] });
+            void queryClient.invalidateQueries({ queryKey: ['promotions'] });
             navigate(`/promotions/${id}`);
-        },
+        }
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-
-        const updatedPromotion: PromotionInput = {
-            category_id: Number(formData.get('category_id')),
-            title: String(formData.get('title') ?? ''),
-            description: String(formData.get('description') ?? ''),
-            original_price: Number(formData.get('original_price')),
-            discount_price: Number(formData.get('discount_price')),
-            discount_percentage: Number(formData.get('discount_percentage')),
-            promo_code: String(formData.get('promo_code') ?? ''),
-            start_date: String(formData.get('start_date') ?? ''),
-            end_date: String(formData.get('end_date') ?? ''),
+    /**
+     * Envía únicamente los atributos editables al servidor.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (isMock || isFetching || mutation.isPending || !promotion) return;
+        const formData = new FormData(event.currentTarget);
+        const updatedEntity: PromotionInput = {
+            categoryId: Number(formData.get('categoryId')),
+            title: String(formData.get('title') ?? '').trim(),
+            description: String(formData.get('description') ?? '').trim() || null,
+            originalPrice: Number(formData.get('originalPrice')),
+            discountPrice: Number(formData.get('discountPrice')),
+            discountPercentage: Number(formData.get('discountPercentage')),
+            promoCode: String(formData.get('promoCode') ?? '').trim() || null,
+            startDate: String(formData.get('startDate') ?? '').trim(),
+            endDate: String(formData.get('endDate') ?? '').trim(),
         };
-
-        updateMutation.mutate(updatedPromotion);
+        mutation.mutate(updatedEntity);
     };
 
-    if (isLoading) return <p className="status-loading">Cargando datos de la promoción...</p>;
-    if (isError || !promotion) return <div className="status-error">Error: {error?.message}</div>;
+    if (isLoading) return <p className="status-loading">Cargando datos...</p>;
+    if (isError || !promotion) {
+        return (
+            <section className="form-page">
+                <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
+                <Link to="/promotions" className="form-back-link">← Volver al listado</Link>
+            </section>
+        );
+    }
+
+    if (isMock) {
+        return (
+            <section className="form-page">
+                <MockNotice
+                    onRetry={() => navigate('/promotions')}
+                    retryLabel="Volver al listado y reintentar"
+                    isFetching={isFetching}
+                />
+                <p>No se pueden editar datos simulados.</p>
+                <Link to="/promotions" className="form-back-link">← Volver al listado</Link>
+            </section>
+        );
+    }
 
     return (
         <section className="form-page">
-            <h1>Editar Promoción #{promotion.promotion_id}</h1>
+            <h1>Editar promoción #{promotion.promotionId}</h1>
 
-            {updateMutation.isError && (
-                <div className="status-error">Error al actualizar: {updateMutation.error?.message}</div>
+            {mutation.isError && (
+                <div className="status-error" role="alert">Error al actualizar: {mutation.error.message}</div>
             )}
 
-            <form onSubmit={handleSubmit} className="entity-form">
-                <label htmlFor="category_id">Category ID:</label>
-                <input type="number" id="category_id" name="category_id" defaultValue={promotion.category_id} required />
+            <form key={promotion.promotionId} onSubmit={handleSubmit} className="entity-form">
+                <label htmlFor="categoryId">Categoría ID:</label>
+                <input type="number" id="categoryId" name="categoryId" defaultValue={promotion.categoryId} min={1} required />
 
                 <label htmlFor="title">Título:</label>
-                <input type="text" id="title" name="title" maxLength={150} defaultValue={promotion.title} required />
+                <input type="text" id="title" name="title" defaultValue={promotion.title} maxLength={150} required />
 
                 <label htmlFor="description">Descripción:</label>
-                <textarea id="description" name="description" rows={3} defaultValue={promotion.description} required />
+                <textarea id="description" name="description" defaultValue={promotion.description ?? ''} rows={3} />
 
-                <label htmlFor="original_price">Precio original (€):</label>
-                <input type="number" id="original_price" name="original_price" step="0.01" min="0" defaultValue={promotion.original_price} required />
+                <label htmlFor="originalPrice">Precio original (€):</label>
+                <input type="number" id="originalPrice" name="originalPrice" defaultValue={promotion.originalPrice} step="0.01" min={0} required />
 
-                <label htmlFor="discount_price">Precio con descuento (€):</label>
-                <input type="number" id="discount_price" name="discount_price" step="0.01" min="0" defaultValue={promotion.discount_price} required />
+                <label htmlFor="discountPrice">Precio con descuento (€):</label>
+                <input type="number" id="discountPrice" name="discountPrice" defaultValue={promotion.discountPrice} step="0.01" min={0} required />
 
-                <label htmlFor="discount_percentage">Porcentaje de descuento (%):</label>
-                <input type="number" id="discount_percentage" name="discount_percentage" min="0" max="100" defaultValue={promotion.discount_percentage} required />
+                <label htmlFor="discountPercentage">Descuento (%):</label>
+                <input type="number" id="discountPercentage" name="discountPercentage" defaultValue={promotion.discountPercentage} min={0} max={100} required />
 
-                <label htmlFor="promo_code">Código promocional:</label>
-                <input type="text" id="promo_code" name="promo_code" maxLength={50} defaultValue={promotion.promo_code} required />
+                <label htmlFor="promoCode">Código promocional:</label>
+                <input type="text" id="promoCode" name="promoCode" defaultValue={promotion.promoCode ?? ''} maxLength={50} />
 
-                <label htmlFor="start_date">Fecha de inicio:</label>
-                <input
-                    type="date"
-                    id="start_date"
-                    name="start_date"
-                    defaultValue={promotion.start_date?.split('T')[0]}
-                    required
-                />
+                <label htmlFor="startDate">Fecha de inicio:</label>
+                <input type="date" id="startDate" name="startDate" defaultValue={promotion.startDate} required />
 
-                <label htmlFor="end_date">Fecha de fin:</label>
-                <input
-                    type="date"
-                    id="end_date"
-                    name="end_date"
-                    defaultValue={promotion.end_date?.split('T')[0]}
-                    required
-                />
+                <label htmlFor="endDate">Fecha de finalización:</label>
+                <input type="date" id="endDate" name="endDate" defaultValue={promotion.endDate} required />
 
-                <button type="submit" className="btn-submit" disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? 'Guardando...' : 'Actualizar promoción'}
+                <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
+                    {mutation.isPending ? 'Guardando...' : 'Actualizar'}
                 </button>
             </form>
 
-            <Link to={`/promotions/${promotion.promotion_id}`} className="form-back-link">
-                ← Cancelar y volver
-            </Link>
+            <Link to={`/promotions/${id}`} className="form-back-link">← Cancelar y volver</Link>
         </section>
     );
 }

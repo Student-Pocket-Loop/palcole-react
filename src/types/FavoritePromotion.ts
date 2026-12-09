@@ -1,4 +1,9 @@
+/** Representa una promoción guardada como favorita. */
 export interface FavoritePromotion {
-    user_id: number;
-    promotion_id: number;
+
+    /** Identificador del usuario. */
+    userId: number;
+
+    /** Identificador de la promoción. */
+    promotionId: number;
 }

@@ -1,11 +1,12 @@
+/** Datos necesarios para crear un usuario. */
 export interface UserInput {
-    role_id: number;
+
+    /** Nombre del usuario. */
     username: string;
+
+    /** Correo electrónico. */
     email: string;
-    password_hash: string;
-    educational_center: string;
-    is_verified: boolean;
-    registration_date: string;
-    expiration_date: string | null;
-    is_active: boolean;
+
+    /** Contraseña del usuario. */
+    password: string;
 }

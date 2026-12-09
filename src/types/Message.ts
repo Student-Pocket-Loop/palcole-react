@@ -1,7 +1,18 @@
+/** Representa un mensaje de una conversación. */
 export interface Message {
-    message_id: number;
-    conversation_id: number;
-    sender_id: number;
+
+    /** Identificador del mensaje. */
+    messageId: number;
+
+    /** Identificador de la conversación. */
+    conversationId: number;
+
+    /** Identificador del remitente. */
+    senderId: number;
+
+    /** Contenido del mensaje. */
     content: string;
-    sent_at: string;
+
+    /** Fecha y hora de envío. */
+    sentAt: string;
 }
