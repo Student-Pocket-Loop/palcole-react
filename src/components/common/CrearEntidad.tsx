@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { MOCK_MODE } from '../../client/mockMode';
+
+/**
+ * Configuración de un formulario reutilizable de escritura.
+ * @template TInput Datos que recibe el servidor.
+ * @template TResult Resultado devuelto por el servidor.
+ */
+interface CrearEntidadProps<TInput, TResult> {
+    /** Campos específicos del formulario. */
+    children: ReactNode;
+    /** Convierte y valida los campos antes de la petición. */
+    readInput: (formData: FormData) => TInput;
+    /** Ejecuta la escritura real mediante el cliente HTTP. */
+    save: (input: TInput) => Promise<TResult>;
+    /** Prefijos de las consultas que deben actualizarse. */
+    queryKeys: readonly (readonly unknown[])[];
+    /** Texto del botón de envío. */
+    submitLabel?: string;
+    /** Texto del botón durante la petición. */
+    pendingLabel?: string;
+    /** Mensaje de éxito construido con la respuesta real. */
+    successMessage?: (result: TResult) => string;
+    /** Detecta resultados que no coinciden con lo solicitado. */
+    resultWarning?: (result: TResult, input: TInput) => string | null;
+    /** Bloquea el envío si falta algún requisito. */
+    disabled?: boolean;
+}
+
+/**
+ * Gestiona la creación de registros y permite reutilizar la misma
+ * lógica en formularios de edición, sin simular escrituras.
+ * @template TInput Datos de entrada.
+ * @template TResult Resultado de la escritura.
+ * @param props Campos, conversión, petición y consultas afectadas.
+ * @returns Formulario y estado de la operación.
+ */
+export default function CrearEntidad<TInput, TResult>({
+    children,
+    readInput,
+    save,
+    queryKeys,
+    submitLabel = 'Insertar',
+    pendingLabel = 'Enviando...',
+    successMessage = () => 'Registro insertado correctamente en la base de datos.',
+    resultWarning,
+    disabled = false
+}: CrearEntidadProps<TInput, TResult>) {
+    const queryClient = useQueryClient();
+    const [validationError, setValidationError] = useState('');
+
+    const mutation = useMutation<TResult, Error, TInput>({
+        mutationFn: (input) => {
+            if (MOCK_MODE || disabled) {
+                throw new Error('No se permite guardar en este momento.');
+            }
+            return save(input);
+        },
+        retry: false,
+        onSuccess: async () => {
+            await Promise.all(queryKeys.map(queryKey =>
+                queryClient.invalidateQueries({ queryKey })
+            ));
+        }
+    });
+
+    /**
+     * Recoge y valida los campos, y ejecuta una única mutación.
+     * @param event Evento de envío del formulario.
+     */
+    const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+        event.preventDefault();
+        if (MOCK_MODE || disabled || mutation.isPending || mutation.isSuccess) return;
+
+        setValidationError('');
+        mutation.reset();
+
+        try {
+            const input = readInput(new FormData(event.currentTarget));
+            mutation.mutate(input);
+        } catch (error) {
+            setValidationError(error instanceof Error ? error.message : 'Datos no válidos.');
+        }
+    };
+
+    if (MOCK_MODE) {
+        return (
+            <div className="mock-notice" role="status">
+                No se pueden guardar registros en modo mock.
+            </div>
+        );
+    }
+
+    if (mutation.isSuccess) {
+        const warning = mutation.variables !== undefined
+            ? resultWarning?.(mutation.data, mutation.variables)
+            : null;
+
+        if (warning) {
+            return <div className="status-error" role="alert">{warning}</div>;
+        }
+
+        return (
+            <div className="status-success" role="status">
+                {successMessage(mutation.data)}
+            </div>
+        );
+    }
+
+    return (
+        <>
+            {validationError && (
+                <div className="status-error" role="alert">{validationError}</div>
+            )}
+            {mutation.isError && (
+                <div className="status-error" role="alert">{mutation.error.message}</div>
+            )}
+            <form onSubmit={handleSubmit} className="entity-form">
+                {children}
+                <button type="submit" className="btn-submit"
+                    disabled={disabled || mutation.isPending}>
+                    {mutation.isPending ? pendingLabel : submitLabel}
+                </button>
+            </form>
+        </>
+    );
+}

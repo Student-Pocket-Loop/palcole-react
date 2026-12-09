@@ -1,8 +1,6 @@
-import type { FormEvent } from 'react';
-import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AcademicItemImage } from '../../types/AcademicItemImage';
 import { MAX_IMAGES_PER_ITEM, uploadAcademicItemImages, validateImageFiles } from '../../client/academicItemImageApi';
+import CrearEntidad from '../common/CrearEntidad';
 
 /** Propiedades del formulario de subida. */
 interface AcademicItemImageFormProps {
@@ -20,52 +18,37 @@ interface AcademicItemImageFormProps {
  * @returns Formulario y resultado de la subida.
  */
 export default function AcademicItemImageForm({ itemId, existingCount, isFetching }: AcademicItemImageFormProps) {
-    const queryClient = useQueryClient();
-    const [validationError, setValidationError] = useState('');
     const remaining = Math.max(0, MAX_IMAGES_PER_ITEM - existingCount);
-    const mutation = useMutation<AcademicItemImage[], Error, File[]>({
-        mutationFn: files => uploadAcademicItemImages(itemId, files),
-        onSuccess: async () => {
-            await Promise.all([
-                queryClient.invalidateQueries({ queryKey: ['academic-item-images', itemId] }),
-                queryClient.invalidateQueries({ queryKey: ['academic-items'] })
-            ]);
-        }
-    });
 
     /**
-     * Recoge y valida todos los archivos antes de la subida real.
-     * @param event Evento de envío del formulario.
+     * Recoge y valida los archivos antes de enviarlos al servidor.
+     * @param formData Datos del formulario.
+     * @returns Archivos válidos que se subirán.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (mutation.isPending || isFetching || remaining === 0) return;
-        setValidationError('');
-        const formData = new FormData(event.currentTarget);
+    const readInput = (formData: FormData): File[] => {
         const files = formData.getAll('images').filter((file): file is File => file instanceof File);
-        try {
-            validateImageFiles(files, remaining);
-            mutation.mutate(files);
-        } catch (error) {
-            setValidationError(error instanceof Error ? error.message : 'Archivos no válidos');
-        }
+        validateImageFiles(files, remaining);
+        return files;
     };
-
-    if (mutation.isSuccess) return <div className="status-success" role="status">Imágenes añadidas correctamente: {mutation.data.length}.</div>;
-    if (remaining === 0) return <p className="empty-state">El artículo ya tiene cinco imágenes.</p>;
 
     return (
         <>
-            <p>Puedes añadir hasta {remaining} imágenes. JPEG, PNG o WebP; máximo 10 MB por archivo.</p>
-            {validationError && <div className="status-error" role="alert">{validationError}</div>}
-            {mutation.isError && <div className="status-error" role="alert">{mutation.error.message}</div>}
-            <form className="entity-form" onSubmit={handleSubmit}>
+            {remaining === 0
+                ? <p className="empty-state">El artículo ya tiene cinco imágenes.</p>
+                : <p>Puedes añadir hasta {remaining} imágenes. JPEG, PNG o WebP; máximo 10 MB por archivo.</p>}
+            <CrearEntidad<File[], AcademicItemImage[]>
+                readInput={readInput}
+                save={files => uploadAcademicItemImages(itemId, files)}
+                queryKeys={[[ 'academic-item-images', itemId ], [ 'academic-items' ]]}
+                submitLabel="Añadir imágenes"
+                pendingLabel="Subiendo..."
+                successMessage={result => `Imágenes añadidas correctamente: ${result.length}.`}
+                disabled={isFetching || remaining === 0}
+            >
                 <label htmlFor="images">Seleccionar imágenes:</label>
-                <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple required />
-                <button type="submit" className="btn-submit" disabled={mutation.isPending || isFetching}>
-                    {mutation.isPending ? 'Subiendo...' : 'Añadir imágenes'}
-                </button>
-            </form>
+                <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp"
+                    multiple required disabled={remaining === 0 || isFetching} />
+            </CrearEntidad>
         </>
     );
 }
