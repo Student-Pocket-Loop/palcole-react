@@ -16,12 +16,17 @@ import { useAuth } from '../../hooks/useAuth';
 export default function MarketplaceTransactionDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
+    /** Conserva el origen simulado al navegar, sin confundir identificadores locales y reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    /** Ruta del recurso consultado en la API de Spring Boot. */
     const endpoint = `/marketplace-transactions/${id}`;
+    /** Ruta de regreso al listado correspondiente. */
     const listPath = '/marketplace-transactions';
+    /** Valida los identificadores de la ruta antes de consultar el servidor. */
     const validIds = Number.isSafeInteger(Number(id)) && Number(id) > 0;
+    /** Consulta del detalle con sus estados de carga, error y actualización. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['marketplace-transactions', id, 'mock'] : ['marketplace-transactions', id],
         queryFn: () => getEntity<MarketplaceTransaction>(endpoint, transactionsMock as MarketplaceTransaction[],
@@ -30,10 +35,13 @@ export default function MarketplaceTransactionDetailPage() {
         retry: false
     });
     const transaction = result?.data;
+    /** Identifica los registros de solo lectura recuperados de los JSON. */
     const isMock = mockOnly || result?.source === 'mock';
     const isReserved = transaction?.status === 'RESERVADO';
     const { user } = useAuth();
+    /** Comprueba si la cuenta autenticada es la vendedora de la transacción. */
     const canComplete = Boolean(user) && user?.userId === transaction?.sellerId;
+    /** Comprueba si el usuario autenticado participa como comprador o vendedor. */
     const canReview = Boolean(user) && (user?.userId === transaction?.buyerId || user?.userId === transaction?.sellerId);
 
     /**
@@ -46,17 +54,21 @@ export default function MarketplaceTransactionDetailPage() {
             queryClient.invalidateQueries({ queryKey: ['academic-items'] })
         ]);
     };
+    /** Cancela una reserva real mediante DELETE, conservando el historial. */
     const cancelMutation = useMutation<void, Error>({
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         retry: false,
         onSuccess: invalidate
     });
+    /** Confirma la entrega mediante la operación POST de finalización. */
     const completeMutation = useMutation<MarketplaceTransaction, Error>({
         mutationFn: () => apiRequest<MarketplaceTransaction>(`${endpoint}/complete`, { method: 'POST' }),
         retry: false,
         onSuccess: invalidate
     });
+    /** Bloquea las escrituras mientras se consulta o modifica el registro, o si es simulado. */
     const busy = isMock || isFetching || cancelMutation.isPending || completeMutation.isPending;
+    /** Indica que se ha completado una transición y evita repetirla. */
     const transitionDone = cancelMutation.isSuccess || completeMutation.isSuccess;
 
     if (isLoading) return <p className="status-loading">Cargando transacción...</p>;

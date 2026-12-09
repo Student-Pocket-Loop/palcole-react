@@ -18,15 +18,21 @@ interface RegisterPageProps {
  * @returns Formulario y resultado de la petición.
  */
 export default function RegisterPage({ onRegistered }: RegisterPageProps) {
+    /** Nombre de usuario que se desea registrar. */
     const [username, setUsername] = useState('');
+    /** Correo electrónico de la cuenta que se desea registrar. */
     const [email, setEmail] = useState('');
+    /** Contraseña introducida para el registro, mantenida en memoria del formulario. */
     const [password, setPassword] = useState('');
+    /** Mensaje de validación local o de error del registro. */
     const [error, setError] = useState('');
+    /** Mutación que registra una cuenta real mediante la API de autenticación. */
     const mutation = useMutation({ mutationFn: registerRequest, retry: false });
 
     /**
      * Comprueba los campos y registra el usuario en la API.
      * @param event Evento de envío del formulario.
+     * @returns No devuelve ningún valor.
      */
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

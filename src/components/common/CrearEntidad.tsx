@@ -48,10 +48,14 @@ export default function CrearEntidad<TInput, TResult>({
     resultWarning,
     disabled = false
 }: CrearEntidadProps<TInput, TResult>) {
+    /** Cliente compartido utilizado para invalidar consultas tras la escritura. */
     const queryClient = useQueryClient();
+    /** Estado del mensaje de validación local, previo a la petición. */
     const [validationError, setValidationError] = useState('');
 
+    /** Mutación genérica que ejecuta la función save y actualiza las consultas afectadas. */
     const mutation = useMutation<TResult, Error, TInput>({
+        /** Comprueba las restricciones de escritura y delega el envío real en save. */
         mutationFn: (input) => {
             if (MOCK_MODE || disabled) {
                 throw new Error('No se permite guardar en este momento.');
@@ -59,6 +63,7 @@ export default function CrearEntidad<TInput, TResult>({
             return save(input);
         },
         retry: false,
+        /** Invalida los prefijos indicados después de una respuesta correcta del servidor. */
         onSuccess: async () => {
             await Promise.all(queryKeys.map(queryKey =>
                 queryClient.invalidateQueries({ queryKey })
@@ -69,6 +74,7 @@ export default function CrearEntidad<TInput, TResult>({
     /**
      * Recoge y valida los campos, y ejecuta una única mutación.
      * @param event Evento de envío del formulario.
+     * @returns No devuelve ningún valor.
      */
     const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
@@ -94,6 +100,7 @@ export default function CrearEntidad<TInput, TResult>({
     }
 
     if (mutation.isSuccess) {
+        /** Comprueba si la respuesta real coincide con los datos solicitados. */
         const warning = mutation.variables !== undefined
             ? resultWarning?.(mutation.data, mutation.variables)
             : null;

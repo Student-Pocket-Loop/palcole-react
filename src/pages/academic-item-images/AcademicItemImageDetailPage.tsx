@@ -15,12 +15,16 @@ import MockNotice from '../../components/common/MockNotice';
 export default function AcademicItemImageDetailPage() {
     const { itemId, imageId } = useParams<{ itemId: string; imageId: string }>();
     const [searchParams] = useSearchParams();
+    /** Conserva el origen simulado al navegar, sin confundir identificadores locales y reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    /** Valida los identificadores de la ruta antes de consultar el servidor. */
     const validIds = Number.isSafeInteger(Number(itemId)) && Number(itemId) > 0 &&
         Number.isSafeInteger(Number(imageId)) && Number(imageId) > 0;
+    /** Ruta del recurso consultado en la API de Spring Boot. */
     const endpoint = `/academic-items/${itemId}/images/${imageId}`;
+    /** Consulta del detalle con sus estados de carga, error y actualización. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['academic-item-images', Number(itemId), Number(imageId), mockOnly ? 'mock' : 'detail'],
         queryFn: () => getEntity<AcademicItemImage>(endpoint, imagesMock,
@@ -29,8 +33,11 @@ export default function AcademicItemImageDetailPage() {
         retry: false
     });
     const image = result?.data;
+    /** Identifica los registros de solo lectura recuperados de los JSON. */
     const isMock = mockOnly || result?.source === 'mock';
+    /** Ruta de regreso al listado correspondiente. */
     const listPath = `/academic-item-images?itemId=${itemId}${isMock ? '&mock=1' : ''}`;
+    /** Mutación DELETE que elimina el registro real e invalida las consultas relacionadas. */
     const deleteMutation = useMutation<void, Error>({
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         retry: false,
@@ -39,6 +46,7 @@ export default function AcademicItemImageDetailPage() {
             navigate(`/academic-item-images?itemId=${itemId}`);
         }
     });
+    /** Bloquea las escrituras mientras se consulta o modifica el registro, o si es simulado. */
     const busy = isMock || isFetching || deleteMutation.isPending || deleteMutation.isSuccess;
 
     if (isLoading) return <p className="status-loading">Cargando imagen...</p>;

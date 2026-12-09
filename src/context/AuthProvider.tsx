@@ -20,9 +20,12 @@ interface AuthProviderProps {
  */
 export default function AuthProvider({ children }: AuthProviderProps) {
     const queryClient = useQueryClient();
+    /** Estado que indica si existe un token de acceso guardado. */
     const [hasToken, setHasToken] = useState(() => Boolean(getAccessToken()));
+    /** Mensaje de sesión caducada o inválida que se presenta al usuario. */
     const [sessionMessage, setSessionMessage] = useState<string | null>(null);
 
+    /** Consulta del perfil autenticado, habilitada únicamente si existe token. */
     const profileQuery = useQuery({
         queryKey: ['profile'],
         queryFn: getMyProfile,
@@ -32,6 +35,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         refetchInterval: 60_000
     });
 
+    /** Mutación de login real que obtiene y almacena los tokens de Spring. */
     const loginMutation = useMutation({
         mutationFn: async (input: LoginInput) => {
             const tokens = await loginRequest(input);
@@ -48,6 +52,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
     /** Escucha las renovaciones inválidas notificadas por el cliente HTTP. */
     useEffect(() => {
+        /** Gestiona el evento de caducidad eliminando la sesión y la caché de consultas. */
         const handleExpired = () => {
             setHasToken(false);
             setSessionMessage('La sesión ha caducado. Inicia sesión de nuevo.');
@@ -61,13 +66,16 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     /**
      * Inicia sesión; la consulta del perfil verifica posteriormente el rol.
      * @param input Credenciales del formulario.
+     * @returns Promesa que finaliza al completarse el inicio de sesión.
      */
     const login = async (input: LoginInput): Promise<void> => {
         setSessionMessage(null);
         await loginMutation.mutateAsync(input);
     };
 
-    /** Cierra la sesión y elimina todos los datos de la caché. */
+    /** Cierra la sesión y elimina todos los datos de la caché.
+     * @returns No devuelve ningún valor.
+     */
     const logout = () => {
         clearTokens();
         setHasToken(false);
@@ -81,7 +89,9 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     // Una recarga sin conexión no concede acceso: aún no se ha verificado el perfil.
     const temporaryFailure = profileQuery.error instanceof ApiError &&
         (profileQuery.error.status === 0 || profileQuery.error.status >= 500);
+    /** Perfil validado, conservado ante un fallo temporal si ya se había recuperado. */
     const user = hasToken && (!profileQuery.isError || temporaryFailure) ? profileQuery.data ?? null : null;
+    /** Permite el acceso administrativo si el perfil tiene rol ADMIN y está activo y desbloqueado. */
     const isAdmin = user?.userRolName === 'ADMIN' && user.isEnabled === true && user.isLocked === false;
 
     return (

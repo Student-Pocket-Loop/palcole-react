@@ -21,6 +21,7 @@ export async function getAcademicItemImages(
     itemId: number,
     mockOnly = false
 ): Promise<DataResult<AcademicItemImage[]>> {
+    /** Imágenes locales que pertenecen exclusivamente al artículo solicitado. */
     const mocks: AcademicItemImage[] = imagesMock.filter(image => image.itemId === itemId);
     if (mockOnly) return { data: mocks, source: 'mock' };
 
@@ -38,6 +39,7 @@ export async function getAcademicItemImages(
  * La comprobación definitiva del contenido corresponde al backend.
  * @param files Archivos seleccionados.
  * @param maxFiles Número máximo que se puede enviar en esta operación.
+ * @returns No devuelve ningún valor si todos los archivos son válidos.
  * @throws Error si algún archivo incumple las restricciones.
  */
 export function validateImageFiles(files: File[], maxFiles: number): void {

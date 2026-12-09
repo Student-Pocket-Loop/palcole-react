@@ -34,6 +34,7 @@ function getMockAdmin(): AuthUser | null {
 
     if (!MOCK_MODE) return null;
 
+    /** Busca la cuenta ficticia de administrador en los datos locales. */
     const user = usersMock.find(
         user => user.username === MOCK_USERNAME
     );
@@ -42,6 +43,7 @@ function getMockAdmin(): AuthUser | null {
         return null;
     }
 
+    /** Resuelve el rol del usuario simulado mediante su identificador. */
     const role = rolesMock.find(
         role => role.roleId === user.rolesRoleId
     );
@@ -68,6 +70,7 @@ export default function MockAuthProvider({
 
     const queryClient = useQueryClient();
 
+    /** Perfil simulado en memoria, recuperable desde la sesión de la pestaña. */
     const [user, setUser] = useState<AuthUser | null>(() => {
 
         if (
@@ -80,8 +83,10 @@ export default function MockAuthProvider({
         return null;
     });
 
+    /** Mutación local que valida las credenciales de prueba sin llamar al servidor. */
     const loginMutation = useMutation({
 
+        /** Valida las credenciales ficticias y recupera el administrador mock activo. */
         mutationFn: async (
             input: LoginInput
         ): Promise<AuthUser> => {
@@ -114,6 +119,7 @@ export default function MockAuthProvider({
 
         retry: false,
 
+        /** Limpia la caché y conserva la sesión simulada de la pestaña. */
         onSuccess: mockUser => {
 
             queryClient.removeQueries();
@@ -131,6 +137,7 @@ export default function MockAuthProvider({
      * Inicia sesión utilizando las credenciales simuladas.
      *
      * @param input Credenciales del formulario.
+     * @returns Promesa que finaliza al completarse el inicio de sesión.
      */
     const login = async (
         input: LoginInput
@@ -141,6 +148,7 @@ export default function MockAuthProvider({
 
     /**
      * Cierra la sesión simulada y limpia la caché.
+     * @returns No devuelve ningún valor.
      */
     const logout = (): void => {
 
@@ -157,6 +165,7 @@ export default function MockAuthProvider({
 
     /**
      * Recupera nuevamente el perfil simulado.
+     * @returns No devuelve ningún valor.
      */
     const retryProfile = (): void => {
 

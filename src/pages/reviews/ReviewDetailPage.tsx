@@ -15,12 +15,17 @@ import MockNotice from '../../components/common/MockNotice';
 export default function ReviewDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
+    /** Conserva el origen simulado al navegar, sin confundir identificadores locales y reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    /** Ruta del recurso consultado en la API de Spring Boot. */
     const endpoint = `/reviews/${id}`;
+    /** Ruta de regreso al listado correspondiente. */
     const listPath = '/reviews';
+    /** Valida los identificadores de la ruta antes de consultar el servidor. */
     const validIds = Number.isSafeInteger(Number(id)) && Number(id) > 0;
+    /** Consulta del detalle con sus estados de carga, error y actualización. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['reviews', id, 'mock'] : ['reviews', id],
         queryFn: () => getEntity<Review>(endpoint, reviewsMock,
@@ -29,12 +34,15 @@ export default function ReviewDetailPage() {
         retry: false
     });
     const review = result?.data;
+    /** Identifica los registros de solo lectura recuperados de los JSON. */
     const isMock = mockOnly || result?.source === 'mock';
+    /** Mutación DELETE que realiza el borrado lógico y actualiza la caché de valoraciones. */
     const deleteMutation = useMutation<void, Error>({
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         retry: false,
         onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['reviews'] }); }
     });
+    /** Bloquea las escrituras mientras se consulta o modifica el registro, o si es simulado. */
     const busy = isMock || isFetching || deleteMutation.isPending || deleteMutation.isSuccess;
 
     if (isLoading) return <p className="status-loading">Cargando valoración...</p>;

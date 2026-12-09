@@ -22,7 +22,9 @@ export default function UpdateAcademicItemImagePage() {
     const article = Number(itemId);
     const identifier = Number(imageId);
     const validIds = Number.isSafeInteger(article) && article > 0 && Number.isSafeInteger(identifier) && identifier > 0;
+    /** Endpoint real utilizado para consultar y actualizar el registro. */
     const endpoint = `/academic-items/${itemId}/images/${imageId}`;
+    /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['academic-item-images', article, identifier, mockOnly ? 'mock' : 'detail'],
         queryFn: () => getEntity<AcademicItemImage>(endpoint, imagesMock,
@@ -31,8 +33,10 @@ export default function UpdateAcademicItemImagePage() {
         retry: false
     });
     const image = result?.data;
+    /** Identifica si el registro recuperado pertenece al respaldo simulado. */
     const isMock = result?.source === 'mock';
     const detailPath = `/academic-item-images/${itemId}/${imageId}`;
+    /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<AcademicItemImage, Error, File>({
         mutationFn: file => replaceAcademicItemImage(article, identifier, file),
         onSuccess: async () => {
@@ -47,6 +51,7 @@ export default function UpdateAcademicItemImagePage() {
     /**
      * Valida el archivo y solicita el reemplazo mediante PUT real.
      * @param event Evento de envío del formulario.
+     * @returns No devuelve ningún valor.
      */
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
