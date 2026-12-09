@@ -1,0 +1,152 @@
+[
+    {
+        "conversationId": 1,
+        "itemId": 1,
+        "buyerId": 2,
+        "startedAt": "2026-10-16T11:20:00.000Z"
+    },
+    {
+        "conversationId": 2,
+        "itemId": 2,
+        "buyerId": 1,
+        "startedAt": "2026-10-17T18:45:00.000Z"
+    },
+    {
+        "conversationId": 3,
+        "itemId": 3,
+        "buyerId": 2,
+        "startedAt": "2026-10-16T09:00:00"
+    },
+    {
+        "conversationId": 4,
+        "itemId": 4,
+        "buyerId": 1,
+        "startedAt": "2026-10-21T09:00:00"
+    },
+    {
+        "conversationId": 5,
+        "itemId": 5,
+        "buyerId": 1,
+        "startedAt": "2026-10-22T09:00:00"
+    },
+    {
+        "conversationId": 6,
+        "itemId": 6,
+        "buyerId": 1,
+        "startedAt": "2026-10-23T09:00:00"
+    },
+    {
+        "conversationId": 7,
+        "itemId": 7,
+        "buyerId": 1,
+        "startedAt": "2026-10-24T09:00:00"
+    },
+    {
+        "conversationId": 8,
+        "itemId": 8,
+        "buyerId": 1,
+        "startedAt": "2026-10-25T09:00:00"
+    },
+    {
+        "conversationId": 9,
+        "itemId": 9,
+        "buyerId": 1,
+        "startedAt": "2026-10-26T09:00:00"
+    },
+    {
+        "conversationId": 10,
+        "itemId": 10,
+        "buyerId": 1,
+        "startedAt": "2026-10-27T09:00:00"
+    },
+    {
+        "conversationId": 11,
+        "itemId": 11,
+        "buyerId": 1,
+        "startedAt": "2026-10-28T09:00:00"
+    },
+    {
+        "conversationId": 12,
+        "itemId": 12,
+        "buyerId": 1,
+        "startedAt": "2026-10-29T09:00:00"
+    },
+    {
+        "conversationId": 13,
+        "itemId": 13,
+        "buyerId": 1,
+        "startedAt": "2026-10-30T09:00:00"
+    },
+    {
+        "conversationId": 14,
+        "itemId": 14,
+        "buyerId": 1,
+        "startedAt": "2026-10-31T09:00:00"
+    },
+    {
+        "conversationId": 15,
+        "itemId": 15,
+        "buyerId": 1,
+        "startedAt": "2026-11-01T09:00:00"
+    },
+    {
+        "conversationId": 16,
+        "itemId": 16,
+        "buyerId": 1,
+        "startedAt": "2026-11-02T09:00:00"
+    },
+    {
+        "conversationId": 17,
+        "itemId": 17,
+        "buyerId": 1,
+        "startedAt": "2026-11-03T09:00:00"
+    },
+    {
+        "conversationId": 18,
+        "itemId": 18,
+        "buyerId": 1,
+        "startedAt": "2026-11-04T09:00:00"
+    },
+    {
+        "conversationId": 19,
+        "itemId": 19,
+        "buyerId": 1,
+        "startedAt": "2026-11-05T09:00:00"
+    },
+    {
+        "conversationId": 20,
+        "itemId": 20,
+        "buyerId": 1,
+        "startedAt": "2026-11-06T09:00:00"
+    },
+    {
+        "conversationId": 21,
+        "itemId": 21,
+        "buyerId": 1,
+        "startedAt": "2026-11-07T09:00:00"
+    },
+    {
+        "conversationId": 22,
+        "itemId": 22,
+        "buyerId": 1,
+        "startedAt": "2026-11-08T09:00:00"
+    },
+    {
+        "conversationId": 23,
+        "itemId": 23,
+        "buyerId": 1,
+        "startedAt": "2026-11-09T09:00:00"
+    },
+    {
+        "conversationId": 24,
+        "itemId": 24,
+        "buyerId": 1,
+        "startedAt": "2026-11-10T09:00:00"
+    },
+    {
+        "conversationId": 25,
+        "itemId": 25,
+        "buyerId": 1,
+        "startedAt": "2026-11-11T09:00:00"
+    }
+]

@@ -1,0 +1,182 @@
+.layout-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Cabecera tipo pizarra: marca, navegación y sesión. */
+.navbar {
+    flex-shrink: 0;
+    background-color: var(--color-chalkboard);
+    color: var(--text-inverse);
+    border-bottom: 5px solid #b45309;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-container {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0.65rem 1.25rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+}
+
+.navbar-brand {
+    justify-self: start;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--text-inverse);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px dashed rgba(255, 255, 255, 0.35);
+}
+
+.navbar-brand:hover {
+    color: var(--color-highlighter);
+    border-color: var(--color-highlighter);
+}
+
+.navbar-links {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar-links li {
+    display: flex;
+    min-width: 0;
+}
+
+.navbar-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    min-height: 2.4rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.55rem;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-link:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: var(--text-inverse);
+}
+
+.navbar-link.active,
+.navbar-link[aria-current="page"] {
+    background-color: var(--color-secondary);
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+/* Usuario y botón de cierre de sesión en el extremo derecho. */
+.navbar-user {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.65rem;
+}
+
+.navbar-user-info {
+    display: flex;
+    flex-direction: column;
+    max-width: 10rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.navbar-user-info small {
+    color: var(--color-highlighter);
+    font-weight: 600;
+}
+
+.navbar-logout {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background-color: transparent;
+    color: var(--text-inverse);
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.navbar-logout:hover {
+    background-color: var(--color-danger-hover);
+    color: var(--text-inverse);
+}
+
+.main-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0.85rem 1.25rem;
+}
+
+.footer {
+    flex-shrink: 0;
+    background-color: var(--bg-muted);
+    border-top: 2px solid var(--border-color);
+    color: var(--text-muted);
+    text-align: center;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* Centra los formularios en la pantalla pública. */
+.auth-page {
+    width: 100%;
+    margin: auto;
+}
+
+.auth-page p {
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 900px) {
+    .navbar-container {
+        grid-template-columns: 1fr auto;
+    }
+    .navbar-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .navbar-user {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar-container { padding: 0.65rem; gap: 0.5rem; }
+    .navbar-user { flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; }
+    .navbar-user-info { max-width: 8rem; }
+    .navbar-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .navbar-link { font-size: 0.75rem; padding: 0.3rem; }
+    .main-container { padding: 1.25rem 1rem; }
+}

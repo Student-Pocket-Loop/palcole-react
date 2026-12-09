@@ -1,0 +1,252 @@
+[
+    {
+        "reviewId": 1,
+        "transactionId": 2,
+        "reviewerId": 1,
+        "revieweeId": 2,
+        "rating": 5,
+        "comment": "Entrega puntual y apuntes en perfecto estado.",
+        "createdAt": "2026-10-18T13:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 2,
+        "transactionId": 2,
+        "reviewerId": 2,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Buena comunicación durante la compra.",
+        "createdAt": "2026-10-18T14:00:00",
+        "deletedAt": "2026-10-19T10:00:00"
+    },
+    {
+        "reviewId": 3,
+        "transactionId": 4,
+        "reviewerId": 1,
+        "revieweeId": 4,
+        "rating": 3,
+        "comment": "El material coincide con la descripción.",
+        "createdAt": "2026-10-23T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 4,
+        "transactionId": 4,
+        "reviewerId": 4,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Proceso sencillo y sin incidencias.",
+        "createdAt": "2026-10-23T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 5,
+        "transactionId": 5,
+        "reviewerId": 1,
+        "revieweeId": 5,
+        "rating": 5,
+        "comment": "Buena experiencia, repetiría.",
+        "createdAt": "2026-10-24T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 6,
+        "transactionId": 5,
+        "reviewerId": 5,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Muy buena comunicación y trato.",
+        "createdAt": "2026-10-24T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 7,
+        "transactionId": 6,
+        "reviewerId": 1,
+        "revieweeId": 6,
+        "rating": 5,
+        "comment": "Entrega puntual, tal y como acordamos.",
+        "createdAt": "2026-10-25T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 8,
+        "transactionId": 6,
+        "reviewerId": 6,
+        "revieweeId": 1,
+        "rating": 3,
+        "comment": "Todo correcto durante la compra.",
+        "createdAt": "2026-10-25T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 9,
+        "transactionId": 7,
+        "reviewerId": 1,
+        "revieweeId": 7,
+        "rating": 4,
+        "comment": "El material coincide con la descripción.",
+        "createdAt": "2026-10-26T11:00:00",
+        "deletedAt": "2026-10-27T11:00:00"
+    },
+    {
+        "reviewId": 10,
+        "transactionId": 7,
+        "reviewerId": 7,
+        "revieweeId": 1,
+        "rating": 5,
+        "comment": "Proceso sencillo y sin incidencias.",
+        "createdAt": "2026-10-26T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 11,
+        "transactionId": 8,
+        "reviewerId": 1,
+        "revieweeId": 8,
+        "rating": 4,
+        "comment": "Buena experiencia, repetiría.",
+        "createdAt": "2026-10-27T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 12,
+        "transactionId": 8,
+        "reviewerId": 8,
+        "revieweeId": 1,
+        "rating": 5,
+        "comment": "Muy buena comunicación y trato.",
+        "createdAt": "2026-10-27T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 13,
+        "transactionId": 9,
+        "reviewerId": 1,
+        "revieweeId": 9,
+        "rating": 3,
+        "comment": "Entrega puntual, tal y como acordamos.",
+        "createdAt": "2026-10-28T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 14,
+        "transactionId": 9,
+        "reviewerId": 9,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Todo correcto durante la compra.",
+        "createdAt": "2026-10-28T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 15,
+        "transactionId": 10,
+        "reviewerId": 1,
+        "revieweeId": 10,
+        "rating": 5,
+        "comment": "El material coincide con la descripción.",
+        "createdAt": "2026-10-29T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 16,
+        "transactionId": 10,
+        "reviewerId": 10,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Proceso sencillo y sin incidencias.",
+        "createdAt": "2026-10-29T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 17,
+        "transactionId": 11,
+        "reviewerId": 1,
+        "revieweeId": 11,
+        "rating": 5,
+        "comment": "Buena experiencia, repetiría.",
+        "createdAt": "2026-10-30T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 18,
+        "transactionId": 11,
+        "reviewerId": 11,
+        "revieweeId": 1,
+        "rating": 3,
+        "comment": "Muy buena comunicación y trato.",
+        "createdAt": "2026-10-30T12:00:00",
+        "deletedAt": "2026-10-31T12:00:00"
+    },
+    {
+        "reviewId": 19,
+        "transactionId": 12,
+        "reviewerId": 1,
+        "revieweeId": 12,
+        "rating": 4,
+        "comment": "Entrega puntual, tal y como acordamos.",
+        "createdAt": "2026-10-31T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 20,
+        "transactionId": 12,
+        "reviewerId": 12,
+        "revieweeId": 1,
+        "rating": 5,
+        "comment": "Todo correcto durante la compra.",
+        "createdAt": "2026-10-31T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 21,
+        "transactionId": 13,
+        "reviewerId": 1,
+        "revieweeId": 13,
+        "rating": 4,
+        "comment": "El material coincide con la descripción.",
+        "createdAt": "2026-11-01T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 22,
+        "transactionId": 13,
+        "reviewerId": 13,
+        "revieweeId": 1,
+        "rating": 5,
+        "comment": "Proceso sencillo y sin incidencias.",
+        "createdAt": "2026-11-01T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 23,
+        "transactionId": 14,
+        "reviewerId": 1,
+        "revieweeId": 14,
+        "rating": 3,
+        "comment": "Buena experiencia, repetiría.",
+        "createdAt": "2026-11-02T11:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 24,
+        "transactionId": 14,
+        "reviewerId": 14,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Muy buena comunicación y trato.",
+        "createdAt": "2026-11-02T12:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 25,
+        "transactionId": 15,
+        "reviewerId": 1,
+        "revieweeId": 15,
+        "rating": 5,
+        "comment": "Entrega puntual, tal y como acordamos.",
+        "createdAt": "2026-11-03T11:00:00",
+        "deletedAt": null
+    }
+]

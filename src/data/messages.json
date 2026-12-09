@@ -1,0 +1,177 @@
+[
+    {
+        "messageId": 1,
+        "conversationId": 1,
+        "senderId": 2,
+        "content": "¡Hola Ana! ¿Sigue disponible el libro de Matemáticas II?",
+        "sentAt": "2026-10-16T11:21:00.000Z"
+    },
+    {
+        "messageId": 2,
+        "conversationId": 1,
+        "senderId": 1,
+        "content": "¡Hola Lucas! Sí, sigue disponible. Podemos quedar en el recreo si quieres verlo.",
+        "sentAt": "2026-10-16T11:25:00.000Z"
+    },
+    {
+        "messageId": 3,
+        "conversationId": 2,
+        "senderId": 1,
+        "content": "Buenas, me interesan los apuntes de Historia. ¿Están encuadernados?",
+        "sentAt": "2026-10-17T18:46:00.000Z"
+    },
+    {
+        "messageId": 4,
+        "conversationId": 3,
+        "senderId": 2,
+        "content": "Hola, me interesa Calculadora Científica Casio fx-991SP. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-16T09:05:00"
+    },
+    {
+        "messageId": 5,
+        "conversationId": 4,
+        "senderId": 1,
+        "content": "Hola, me interesa Calculadora gráfica. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-21T09:05:00"
+    },
+    {
+        "messageId": 6,
+        "conversationId": 5,
+        "senderId": 1,
+        "content": "Hola, me interesa Diccionario inglés-español. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-22T09:05:00"
+    },
+    {
+        "messageId": 7,
+        "conversationId": 6,
+        "senderId": 1,
+        "content": "Hola, me interesa Manual de Física y Química. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-23T09:05:00"
+    },
+    {
+        "messageId": 8,
+        "conversationId": 7,
+        "senderId": 1,
+        "content": "Hola, me interesa Guía de programación Java. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-24T09:05:00"
+    },
+    {
+        "messageId": 9,
+        "conversationId": 8,
+        "senderId": 1,
+        "content": "Hola, me interesa Juego de escuadra y cartabón. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-25T09:05:00"
+    },
+    {
+        "messageId": 10,
+        "conversationId": 9,
+        "senderId": 1,
+        "content": "Hola, me interesa Cuaderno de partituras. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-26T09:05:00"
+    },
+    {
+        "messageId": 11,
+        "conversationId": 10,
+        "senderId": 1,
+        "content": "Hola, me interesa Antología de poesía. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-27T09:05:00"
+    },
+    {
+        "messageId": 12,
+        "conversationId": 11,
+        "senderId": 1,
+        "content": "Hola, me interesa Manual de Historia Contemporánea. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-28T09:05:00"
+    },
+    {
+        "messageId": 13,
+        "conversationId": 12,
+        "senderId": 1,
+        "content": "Hola, me interesa Atlas geográfico. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-29T09:05:00"
+    },
+    {
+        "messageId": 14,
+        "conversationId": 13,
+        "senderId": 1,
+        "content": "Hola, me interesa Introducción a la Filosofía. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-30T09:05:00"
+    },
+    {
+        "messageId": 15,
+        "conversationId": 14,
+        "senderId": 1,
+        "content": "Hola, me interesa Libro de Economía de Empresa. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-10-31T09:05:00"
+    },
+    {
+        "messageId": 16,
+        "conversationId": 15,
+        "senderId": 1,
+        "content": "Hola, me interesa Manual de bases de datos FP. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-01T09:05:00"
+    },
+    {
+        "messageId": 17,
+        "conversationId": 16,
+        "senderId": 1,
+        "content": "Hola, me interesa Kit de material de laboratorio. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-02T09:05:00"
+    },
+    {
+        "messageId": 18,
+        "conversationId": 17,
+        "senderId": 1,
+        "content": "Hola, me interesa Pack de subrayadores. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-03T09:05:00"
+    },
+    {
+        "messageId": 19,
+        "conversationId": 18,
+        "senderId": 1,
+        "content": "Hola, me interesa Mochila escolar. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-04T09:05:00"
+    },
+    {
+        "messageId": 20,
+        "conversationId": 19,
+        "senderId": 1,
+        "content": "Hola, me interesa Teclado USB para informática. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-05T09:05:00"
+    },
+    {
+        "messageId": 21,
+        "conversationId": 20,
+        "senderId": 1,
+        "content": "Hola, me interesa Cuerda de saltar. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-06T09:05:00"
+    },
+    {
+        "messageId": 22,
+        "conversationId": 21,
+        "senderId": 1,
+        "content": "Hola, me interesa Set de acuarelas. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-07T09:05:00"
+    },
+    {
+        "messageId": 23,
+        "conversationId": 22,
+        "senderId": 1,
+        "content": "Hola, me interesa Simulacros de exámenes PAU. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-08T09:05:00"
+    },
+    {
+        "messageId": 24,
+        "conversationId": 23,
+        "senderId": 1,
+        "content": "Hola, me interesa Manual de estadística universitaria. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-09T09:05:00"
+    },
+    {
+        "messageId": 25,
+        "conversationId": 24,
+        "senderId": 1,
+        "content": "Hola, me interesa Diccionario de francés. ¿Podemos hablar sobre el artículo?",
+        "sentAt": "2026-11-10T09:05:00"
+    }
+]

@@ -1,0 +1,152 @@
+[
+    {
+        "imageId": 1,
+        "itemId": 1,
+        "imageUrl": "https://placehold.co/400x300?text=Matematicas+II",
+        "position": 0
+    },
+    {
+        "imageId": 2,
+        "itemId": 3,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+Casio",
+        "position": 0
+    },
+    {
+        "imageId": 3,
+        "itemId": 4,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+1",
+        "position": 0
+    },
+    {
+        "imageId": 4,
+        "itemId": 4,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+2",
+        "position": 1
+    },
+    {
+        "imageId": 5,
+        "itemId": 4,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+3",
+        "position": 2
+    },
+    {
+        "imageId": 6,
+        "itemId": 4,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+4",
+        "position": 3
+    },
+    {
+        "imageId": 7,
+        "itemId": 4,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+gr%C3%A1fica+5",
+        "position": 4
+    },
+    {
+        "imageId": 8,
+        "itemId": 5,
+        "imageUrl": "https://placehold.co/400x300?text=Diccionario+ingl%C3%A9s-espa%C3%B1ol+1",
+        "position": 0
+    },
+    {
+        "imageId": 9,
+        "itemId": 6,
+        "imageUrl": "https://placehold.co/400x300?text=Manual+de+F%C3%ADsica+y+Qu%C3%ADmica+1",
+        "position": 0
+    },
+    {
+        "imageId": 10,
+        "itemId": 7,
+        "imageUrl": "https://placehold.co/400x300?text=Gu%C3%ADa+de+programaci%C3%B3n+Java+1",
+        "position": 0
+    },
+    {
+        "imageId": 11,
+        "itemId": 8,
+        "imageUrl": "https://placehold.co/400x300?text=Juego+de+escuadra+y+cartab%C3%B3n+1",
+        "position": 0
+    },
+    {
+        "imageId": 12,
+        "itemId": 9,
+        "imageUrl": "https://placehold.co/400x300?text=Cuaderno+de+partituras+1",
+        "position": 0
+    },
+    {
+        "imageId": 13,
+        "itemId": 10,
+        "imageUrl": "https://placehold.co/400x300?text=Antolog%C3%ADa+de+poes%C3%ADa+1",
+        "position": 0
+    },
+    {
+        "imageId": 14,
+        "itemId": 11,
+        "imageUrl": "https://placehold.co/400x300?text=Manual+de+Historia+Contempor%C3%A1nea+1",
+        "position": 0
+    },
+    {
+        "imageId": 15,
+        "itemId": 12,
+        "imageUrl": "https://placehold.co/400x300?text=Atlas+geogr%C3%A1fico+1",
+        "position": 0
+    },
+    {
+        "imageId": 16,
+        "itemId": 13,
+        "imageUrl": "https://placehold.co/400x300?text=Introducci%C3%B3n+a+la+Filosof%C3%ADa+1",
+        "position": 0
+    },
+    {
+        "imageId": 17,
+        "itemId": 14,
+        "imageUrl": "https://placehold.co/400x300?text=Libro+de+Econom%C3%ADa+de+Empresa+1",
+        "position": 0
+    },
+    {
+        "imageId": 18,
+        "itemId": 15,
+        "imageUrl": "https://placehold.co/400x300?text=Manual+de+bases+de+datos+FP+1",
+        "position": 0
+    },
+    {
+        "imageId": 19,
+        "itemId": 16,
+        "imageUrl": "https://placehold.co/400x300?text=Kit+de+material+de+laboratorio+1",
+        "position": 0
+    },
+    {
+        "imageId": 20,
+        "itemId": 17,
+        "imageUrl": "https://placehold.co/400x300?text=Pack+de+subrayadores+1",
+        "position": 0
+    },
+    {
+        "imageId": 21,
+        "itemId": 18,
+        "imageUrl": "https://placehold.co/400x300?text=Mochila+escolar+1",
+        "position": 0
+    },
+    {
+        "imageId": 22,
+        "itemId": 19,
+        "imageUrl": "https://placehold.co/400x300?text=Teclado+USB+para+inform%C3%A1tica+1",
+        "position": 0
+    },
+    {
+        "imageId": 23,
+        "itemId": 20,
+        "imageUrl": "https://placehold.co/400x300?text=Cuerda+de+saltar+1",
+        "position": 0
+    },
+    {
+        "imageId": 24,
+        "itemId": 21,
+        "imageUrl": "https://placehold.co/400x300?text=Set+de+acuarelas+1",
+        "position": 0
+    },
+    {
+        "imageId": 25,
+        "itemId": 22,
+        "imageUrl": "https://placehold.co/400x300?text=Simulacros+de+ex%C3%A1menes+PAU+1",
+        "position": 0
+    }
+]
