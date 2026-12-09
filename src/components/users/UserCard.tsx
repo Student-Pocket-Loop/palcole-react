@@ -1,20 +1,20 @@
-import { Link } from 'react-router-dom';
 import type { User } from '../../types/User';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de usuario. */
 interface UserCardProps {
 
-    /** Entidad que se muestra. */
+    /** Usuario mostrado. */
     user: User;
 
-    /** Indica si la entidad procede del archivo JSON. */
+    /** Indica si el usuario es simulado. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen del usuario y sus acciones.
+ * Muestra un usuario mediante GetEntity.
  *
- * @param props Usuario y procedencia de los datos.
+ * @param props Usuario y procedencia.
  * @returns Tarjeta de usuario.
  */
 export function UserCard({
@@ -23,69 +23,34 @@ export function UserCard({
 }: UserCardProps) {
 
     return (
-        <article className="entity-card">
+        <GetEntity
+            title={user.username}
+            badge={`#${user.userId}`}
+            detailPath={`/users/${user.userId}`}
+            editPath={`/users/edit/${user.userId}`}
+            isMock={isMock}
+        >
 
-            <div className="card-header">
+            <p>
+                <strong>Email:</strong> {user.email}
+            </p>
 
-                <h3 className="card-title">
-                    {user.username}
-                </h3>
+            <p>
+                <strong>Centro:</strong>{' '}
+                {user.educationalCenter ?? 'Sin centro'}
+            </p>
 
-                <span className="card-badge">
-                    #{user.userId}
-                </span>
+            <p>
+                <strong>Rol ID:</strong> {user.rolesRoleId}
+            </p>
 
-            </div>
+            <p>
+                <strong>Estado:</strong>{' '}
+                {user.isEnabled ? 'Activo' : 'Inactivo'}
+                {' | '}
+                {user.isLocked ? 'Bloqueado' : 'Desbloqueado'}
+            </p>
 
-            <div className="card-body">
-
-                <p>
-                    <strong>Email:</strong> {user.email}
-                </p>
-
-                <p>
-                    <strong>Centro:</strong>{' '}
-                    {user.educationalCenter ?? 'Sin centro'}
-                </p>
-
-                <p>
-                    <strong>Rol ID:</strong> {user.rolesRoleId}
-                </p>
-
-                <p>
-                    <strong>Estado:</strong>{' '}
-
-                    {user.isEnabled ? 'Activo' : 'Inactivo'}
-
-                    {' | '}
-
-                    {user.isLocked
-                        ? 'Bloqueado'
-                        : 'Desbloqueado'}
-                </p>
-
-            </div>
-
-            <div className="card-actions">
-
-                <Link
-                    to={`/users/${user.userId}${isMock ? '?mock=1' : ''}`}
-                    className="card-link"
-                >
-                    Ver detalle
-                </Link>
-
-                {!isMock && (
-                    <Link
-                        to={`/users/edit/${user.userId}`}
-                        className="card-link"
-                    >
-                        Editar
-                    </Link>
-                )}
-
-            </div>
-
-        </article>
+        </GetEntity>
     );
 }

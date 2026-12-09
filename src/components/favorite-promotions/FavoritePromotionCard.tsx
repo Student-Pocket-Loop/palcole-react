@@ -1,37 +1,45 @@
-import { Link } from 'react-router-dom';
 import type { FavoritePromotion } from '../../types/FavoritePromotion';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de promoción favorita. */
 interface FavoritePromotionCardProps {
-    /** Entidad que se muestra. */
+
+    /** Promoción favorita mostrada. */
     favoritePromotion: FavoritePromotion;
-    /** Indica si la entidad procede del archivo JSON. */
+
+    /** Indica si el registro es simulado. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen de la entidad y sus acciones disponibles.
- * @param props Entidad y procedencia.
+ * Muestra una promoción favorita mediante GetEntity.
+ *
+ * @param props Promoción favorita y procedencia.
  * @returns Tarjeta de promoción favorita.
  */
-export function FavoritePromotionCard({ favoritePromotion, isMock = false }: FavoritePromotionCardProps) {
+export function FavoritePromotionCard({
+    favoritePromotion,
+    isMock = false
+}: FavoritePromotionCardProps) {
+
     return (
-        <article className="entity-card">
-            <div className="card-header">
-                <h3 className="card-title">{'Promoción favorita'}</h3>
-                <span className="card-badge">#{favoritePromotion.userId} · #{favoritePromotion.promotionId}</span>
-            </div>
+        <GetEntity
+            title="Promoción favorita"
+            badge={`#${favoritePromotion.userId} · #${favoritePromotion.promotionId}`}
+            detailPath={`/favorite-promotions/${favoritePromotion.userId}/${favoritePromotion.promotionId}`}
+            isMock={isMock}
+        >
 
-            <div className="card-body">
-                <p><strong>Usuario ID:</strong> {favoritePromotion.userId}</p>
-                <p><strong>Promoción ID:</strong> {favoritePromotion.promotionId}</p>
-            </div>
+            <p>
+                <strong>Usuario ID:</strong>{' '}
+                {favoritePromotion.userId}
+            </p>
 
-            <div className="card-actions">
-                <Link to={`/favorite-promotions/${favoritePromotion.userId}/${favoritePromotion.promotionId}${isMock ? '?mock=1' : ''}`} className="card-link">
-                    Ver detalle
-                </Link>
-            </div>
-        </article>
+            <p>
+                <strong>Promoción ID:</strong>{' '}
+                {favoritePromotion.promotionId}
+            </p>
+
+        </GetEntity>
     );
 }
