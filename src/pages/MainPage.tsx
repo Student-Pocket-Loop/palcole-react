@@ -25,8 +25,8 @@ const ENTITIES: EntityCard[] = [
     { title: "Favorite Promotions", description: "Promociones marcadas como favoritas", path: "/favorite-promotions", group: "Favoritos" },
     { title: "Conversations", description: "Hilos de chat entre usuarios", path: "/conversations", group: "Mensajería" },
     { title: "Messages", description: "Historial de mensajes enviados", path: "/messages", group: "Mensajería" },
-    { title: "Marketplace Transactions", description: "Reservas, entregas y cancelaciones del marketplace", path: "/marketplace-transactions", group: "Marketplace" },
-    { title: "Reviews", description: "Valoraciones de los participantes de compras completadas", path: "/reviews", group: "Marketplace" },
+    { title: "Marketplace Transactions", description: "Reservas, entregas y cancelaciones del marketplace", path: "/marketplace-transactions", group: "Ventas" },
+    { title: "Reviews", description: "Valoraciones de los participantes de compras completadas", path: "/reviews", group: "Ventas" },
 ];
 
 /**
