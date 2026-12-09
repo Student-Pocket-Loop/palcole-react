@@ -1,0 +1,14 @@
+[
+    {
+        "imageId": 1,
+        "itemId": 1,
+        "imageUrl": "https://placehold.co/400x300?text=Matematicas+II",
+        "position": 0
+    },
+    {
+        "imageId": 2,
+        "itemId": 3,
+        "imageUrl": "https://placehold.co/400x300?text=Calculadora+Casio",
+        "position": 0
+    }
+]

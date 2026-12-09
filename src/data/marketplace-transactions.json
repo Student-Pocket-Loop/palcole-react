@@ -1,0 +1,35 @@
+[
+    {
+        "transactionId": 1,
+        "itemId": 1,
+        "buyerId": 2,
+        "sellerId": 1,
+        "amount": 18.5,
+        "status": "RESERVADO",
+        "createdAt": "2026-10-20T10:00:00",
+        "completedAt": null,
+        "cancelledAt": null
+    },
+    {
+        "transactionId": 2,
+        "itemId": 2,
+        "buyerId": 1,
+        "sellerId": 2,
+        "amount": 5.0,
+        "status": "COMPLETADO",
+        "createdAt": "2026-10-17T11:00:00",
+        "completedAt": "2026-10-18T12:00:00",
+        "cancelledAt": null
+    },
+    {
+        "transactionId": 3,
+        "itemId": 1,
+        "buyerId": 2,
+        "sellerId": 1,
+        "amount": 18.5,
+        "status": "CANCELADO",
+        "createdAt": "2026-10-16T11:00:00",
+        "completedAt": null,
+        "cancelledAt": "2026-10-17T09:00:00"
+    }
+]

@@ -1,0 +1,22 @@
+[
+    {
+        "reviewId": 1,
+        "transactionId": 2,
+        "reviewerId": 1,
+        "revieweeId": 2,
+        "rating": 5,
+        "comment": "Entrega puntual y apuntes en perfecto estado.",
+        "createdAt": "2026-10-18T13:00:00",
+        "deletedAt": null
+    },
+    {
+        "reviewId": 2,
+        "transactionId": 2,
+        "reviewerId": 2,
+        "revieweeId": 1,
+        "rating": 4,
+        "comment": "Buena comunicación durante la compra.",
+        "createdAt": "2026-10-18T14:00:00",
+        "deletedAt": "2026-10-19T10:00:00"
+    }
+]
