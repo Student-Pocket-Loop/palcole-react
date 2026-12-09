@@ -1,13 +1,17 @@
-import PalcoleClientProvider from "./client/PalcoleClientProvider"
-import { PalcoleRouterProvider } from "./routes/PalcoleRouterProvider"
+import PalcoleClientProvider from './client/PalcoleClientProvider';
+import AuthProvider from './context/AuthProvider';
+import { PalcoleRouterProvider } from './routes/PalcoleRouterProvider';
 
-function App() {
-
+/**
+ * Inicializa React Query, la autenticación y el router en ese orden.
+ * @returns Aplicación Palcole.
+ */
+export default function App() {
     return (
         <PalcoleClientProvider>
-            <PalcoleRouterProvider />
+            <AuthProvider>
+                <PalcoleRouterProvider />
+            </AuthProvider>
         </PalcoleClientProvider>
-    )
+    );
 }
-
-export default App
