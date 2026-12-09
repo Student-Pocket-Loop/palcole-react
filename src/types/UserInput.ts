@@ -9,4 +9,7 @@ export interface UserInput {
 
     /** Contraseña del usuario. */
     password: string;
+
+    /** Identificador del rol asignado. */
+    rolesRoleId: number;
 }
