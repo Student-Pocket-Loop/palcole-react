@@ -1,42 +1,56 @@
-import { Link } from 'react-router-dom';
 import type { Message } from '../../types/Message';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de mensaje. */
 interface MessageCardProps {
-    /** Entidad que se muestra. */
+
+    /** Mensaje mostrado. */
     message: Message;
-    /** Indica si la entidad procede del archivo JSON. */
+
+    /** Indica si el mensaje es simulado. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen de la entidad y sus acciones disponibles.
- * @param props Entidad y procedencia.
+ * Muestra un mensaje mediante GetEntity.
+ *
+ * @param props Mensaje y procedencia.
  * @returns Tarjeta de mensaje.
  */
-export function MessageCard({ message, isMock = false }: MessageCardProps) {
+export function MessageCard({
+    message,
+    isMock = false
+}: MessageCardProps) {
+
     return (
-        <article className="entity-card">
-            <div className="card-header">
-                <h3 className="card-title">{'Mensaje'}</h3>
-                <span className="card-badge">#{message.messageId}</span>
-            </div>
+        <GetEntity
+            title="Mensaje"
+            badge={`#${message.messageId}`}
+            detailPath={`/messages/${message.messageId}`}
+            editPath={`/messages/edit/${message.messageId}`}
+            isMock={isMock}
+        >
 
-            <div className="card-body">
-                <p><strong>Conversación ID:</strong> {message.conversationId}</p>
-                <p><strong>Remitente ID:</strong> {message.senderId}</p>
-                <p><strong>Contenido:</strong> {message.content}</p>
-                <p><strong>Fecha de envío:</strong> {message.sentAt}</p>
-            </div>
+            <p>
+                <strong>Conversación ID:</strong>{' '}
+                {message.conversationId}
+            </p>
 
-            <div className="card-actions">
-                <Link to={`/messages/${message.messageId}${isMock ? '?mock=1' : ''}`} className="card-link">
-                    Ver detalle
-                </Link>
-                {!isMock && (
-                    <Link to={`/messages/edit/${message.messageId}`} className="card-link">Editar</Link>
-                )}
-            </div>
-        </article>
+            <p>
+                <strong>Remitente ID:</strong>{' '}
+                {message.senderId}
+            </p>
+
+            <p>
+                <strong>Contenido:</strong>{' '}
+                {message.content}
+            </p>
+
+            <p>
+                <strong>Fecha de envío:</strong>{' '}
+                {message.sentAt}
+            </p>
+
+        </GetEntity>
     );
 }

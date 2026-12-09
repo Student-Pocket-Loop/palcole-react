@@ -9,7 +9,10 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 0.9rem;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-top-color 0.15s ease;
+    min-width: 0;
+    transition: transform 0.15s ease,
+                box-shadow 0.15s ease,
+                border-top-color 0.15s ease;
 }
 
 .entity-card:hover {
@@ -29,6 +32,20 @@
     font-size: 1.15rem;
     margin: 0;
     color: var(--text-main);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Enlace al detalle desde el nombre de la entidad. */
+.card-title-link {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
+}
+
+.card-title-link:hover {
+    color: var(--color-primary-hover);
 }
 
 .card-badge {
@@ -50,6 +67,7 @@
     gap: 0.4rem;
     font-size: 0.93rem;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
 }
 
 .card-body p {
@@ -60,15 +78,23 @@
     color: var(--text-main);
 }
 
+.card-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+}
+
 .card-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 0.6rem;
     padding-top: 0.75rem;
     border-top: 1.5px dashed var(--border-color);
 }
 
+/* Enlace para editar una entidad. */
 .card-link {
     display: inline-flex;
     align-items: center;
@@ -84,4 +110,40 @@
 .card-link:hover {
     background-color: var(--color-primary);
     color: var(--text-inverse);
+}
+
+/* Botón de eliminación de una entidad. */
+.card-delete {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    background-color: var(--color-danger-light);
+    color: var(--color-danger);
+    border: 1.5px solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease,
+                color 0.15s ease;
+}
+
+.card-delete:hover:not(:disabled) {
+    background-color: var(--color-danger);
+    color: var(--text-inverse);
+}
+
+/* Impide eliminar registros mock o realizar
+   varias operaciones simultáneamente. */
+.card-delete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Indicador de navegación mediante teclado. */
+.card-title-link:focus-visible,
+.card-link:focus-visible,
+.card-delete:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
 }

@@ -1,44 +1,63 @@
-import { Link } from 'react-router-dom';
 import type { AcademicItem } from '../../types/AcademicItem';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de artículo académico. */
 interface AcademicItemCardProps {
-    /** Entidad que se muestra. */
+
+    /** Artículo mostrado. */
     item: AcademicItem;
-    /** Indica si la entidad procede del archivo JSON. */
+
+    /** Indica si el artículo es simulado. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen de la entidad y sus acciones disponibles.
- * @param props Entidad y procedencia.
+ * Muestra un artículo académico mediante GetEntity.
+ *
+ * @param props Artículo y procedencia.
  * @returns Tarjeta de artículo académico.
  */
-export function AcademicItemCard({ item, isMock = false }: AcademicItemCardProps) {
+export function AcademicItemCard({
+    item,
+    isMock = false
+}: AcademicItemCardProps) {
+
     return (
-        <article className="entity-card">
-            <div className="card-header">
-                <h3 className="card-title">{item.title}</h3>
-                <span className="card-badge">#{item.itemId}</span>
-            </div>
+        <GetEntity
+            title={item.title}
+            badge={`#${item.itemId}`}
+            detailPath={`/academic-items/${item.itemId}`}
+            editPath={`/academic-items/edit/${item.itemId}`}
+            isMock={isMock}
+        >
 
-            <div className="card-body">
-                <p><strong>Precio:</strong> {item.price == null ? 'Sin precio' : `${item.price} €`}</p>
-                <p><strong>Estado:</strong> {item.saleStatus}</p>
-                <p><strong>Condición:</strong> {item.itemCondition}</p>
-                <p><strong>Tipo:</strong> {item.listingType}</p>
-                <p><strong>Estudiante ID:</strong> {item.studentId}</p>
-                <p><strong>Categoría ID:</strong> {item.categoryId}</p>
-            </div>
+            <p>
+                <strong>Precio:</strong>{' '}
+                {item.price == null
+                    ? 'Sin precio'
+                    : `${item.price} €`}
+            </p>
 
-            <div className="card-actions">
-                <Link to={`/academic-items/${item.itemId}${isMock ? '?mock=1' : ''}`} className="card-link">
-                    Ver detalle
-                </Link>
-                {!isMock && (
-                    <Link to={`/academic-items/edit/${item.itemId}`} className="card-link">Editar</Link>
-                )}
-            </div>
-        </article>
+            <p>
+                <strong>Estado:</strong> {item.saleStatus}
+            </p>
+
+            <p>
+                <strong>Condición:</strong> {item.itemCondition}
+            </p>
+
+            <p>
+                <strong>Tipo:</strong> {item.listingType}
+            </p>
+
+            <p>
+                <strong>Estudiante ID:</strong> {item.studentId}
+            </p>
+
+            <p>
+                <strong>Categoría ID:</strong> {item.categoryId}
+            </p>
+
+        </GetEntity>
     );
 }

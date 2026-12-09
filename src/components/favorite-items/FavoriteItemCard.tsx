@@ -1,37 +1,45 @@
-import { Link } from 'react-router-dom';
 import type { FavoriteItem } from '../../types/FavoriteItem';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de artículo favorito. */
 interface FavoriteItemCardProps {
-    /** Entidad que se muestra. */
+
+    /** Artículo favorito mostrado. */
     favoriteItem: FavoriteItem;
-    /** Indica si la entidad procede del archivo JSON. */
+
+    /** Indica si el registro es simulado. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen de la entidad y sus acciones disponibles.
- * @param props Entidad y procedencia.
+ * Muestra un artículo favorito mediante GetEntity.
+ *
+ * @param props Artículo favorito y procedencia.
  * @returns Tarjeta de artículo favorito.
  */
-export function FavoriteItemCard({ favoriteItem, isMock = false }: FavoriteItemCardProps) {
+export function FavoriteItemCard({
+    favoriteItem,
+    isMock = false
+}: FavoriteItemCardProps) {
+
     return (
-        <article className="entity-card">
-            <div className="card-header">
-                <h3 className="card-title">{'Recurso favorito'}</h3>
-                <span className="card-badge">#{favoriteItem.userId} · #{favoriteItem.itemId}</span>
-            </div>
+        <GetEntity
+            title="Recurso favorito"
+            badge={`#${favoriteItem.userId} · #${favoriteItem.itemId}`}
+            detailPath={`/favorite-items/${favoriteItem.userId}/${favoriteItem.itemId}`}
+            isMock={isMock}
+        >
 
-            <div className="card-body">
-                <p><strong>Usuario ID:</strong> {favoriteItem.userId}</p>
-                <p><strong>Artículo ID:</strong> {favoriteItem.itemId}</p>
-            </div>
+            <p>
+                <strong>Usuario ID:</strong>{' '}
+                {favoriteItem.userId}
+            </p>
 
-            <div className="card-actions">
-                <Link to={`/favorite-items/${favoriteItem.userId}/${favoriteItem.itemId}${isMock ? '?mock=1' : ''}`} className="card-link">
-                    Ver detalle
-                </Link>
-            </div>
-        </article>
+            <p>
+                <strong>Artículo ID:</strong>{' '}
+                {favoriteItem.itemId}
+            </p>
+
+        </GetEntity>
     );
 }

@@ -1,35 +1,34 @@
-import { Link } from 'react-router-dom';
 import type { Category } from '../../types/Category';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de categoría. */
 interface CategoryCardProps {
-    /** Entidad que se muestra. */
+
+    /** Categoría mostrada. */
     category: Category;
-    /** Indica si la entidad procede del archivo JSON. */
+
+    /** Indica si la categoría es simulada. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen de la entidad y sus acciones disponibles.
- * @param props Entidad y procedencia.
+ * Muestra una categoría mediante GetEntity.
+ *
+ * @param props Categoría y procedencia.
  * @returns Tarjeta de categoría.
  */
-export function CategoryCard({ category, isMock = false }: CategoryCardProps) {
-    return (
-        <article className="entity-card">
-            <div className="card-header">
-                <h3 className="card-title">{category.name}</h3>
-                <span className="card-badge">#{category.categoryId}</span>
-            </div>
+export function CategoryCard({
+    category,
+    isMock = false
+}: CategoryCardProps) {
 
-            <div className="card-actions">
-                <Link to={`/categories/${category.categoryId}${isMock ? '?mock=1' : ''}`} className="card-link">
-                    Ver detalle
-                </Link>
-                {!isMock && (
-                    <Link to={`/categories/edit/${category.categoryId}`} className="card-link">Editar</Link>
-                )}
-            </div>
-        </article>
+    return (
+        <GetEntity
+            title={category.name}
+            badge={`#${category.categoryId}`}
+            detailPath={`/categories/${category.categoryId}`}
+            editPath={`/categories/edit/${category.categoryId}`}
+            isMock={isMock}
+        />
     );
 }

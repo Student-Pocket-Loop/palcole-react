@@ -1,38 +1,50 @@
-import { Link } from 'react-router-dom';
 import type { Conversation } from '../../types/Conversation';
+import GetEntity from '../common/GetEntity';
 
 /** Propiedades de la tarjeta de conversación. */
 interface ConversationCardProps {
-    /** Entidad que se muestra. */
+
+    /** Conversación mostrada. */
     conversation: Conversation;
-    /** Indica si la entidad procede del archivo JSON. */
+
+    /** Indica si la conversación es simulada. */
     isMock?: boolean;
 }
 
 /**
- * Muestra un resumen de la entidad y sus acciones disponibles.
- * @param props Entidad y procedencia.
+ * Muestra una conversación mediante GetEntity.
+ *
+ * @param props Conversación y procedencia.
  * @returns Tarjeta de conversación.
  */
-export function ConversationCard({ conversation, isMock = false }: ConversationCardProps) {
+export function ConversationCard({
+    conversation,
+    isMock = false
+}: ConversationCardProps) {
+
     return (
-        <article className="entity-card">
-            <div className="card-header">
-                <h3 className="card-title">{'Conversación'}</h3>
-                <span className="card-badge">#{conversation.conversationId}</span>
-            </div>
+        <GetEntity
+            title="Conversación"
+            badge={`#${conversation.conversationId}`}
+            detailPath={`/conversations/${conversation.conversationId}`}
+            isMock={isMock}
+        >
 
-            <div className="card-body">
-                <p><strong>Artículo ID:</strong> {conversation.itemId}</p>
-                <p><strong>Comprador ID:</strong> {conversation.buyerId}</p>
-                <p><strong>Fecha de inicio:</strong> {conversation.startedAt}</p>
-            </div>
+            <p>
+                <strong>Artículo ID:</strong>{' '}
+                {conversation.itemId}
+            </p>
 
-            <div className="card-actions">
-                <Link to={`/conversations/${conversation.conversationId}${isMock ? '?mock=1' : ''}`} className="card-link">
-                    Ver detalle
-                </Link>
-            </div>
-        </article>
+            <p>
+                <strong>Comprador ID:</strong>{' '}
+                {conversation.buyerId}
+            </p>
+
+            <p>
+                <strong>Fecha de inicio:</strong>{' '}
+                {conversation.startedAt}
+            </p>
+
+        </GetEntity>
     );
 }
