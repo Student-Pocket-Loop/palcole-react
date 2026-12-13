@@ -1,6 +1,6 @@
 import { apiRequest } from './apiRequest';
 import type { Role } from '../types/Role';
-import type { PageResponse } from '../types/PageResponse';
+import { validatePage } from './responseValidation';
 
 /**
  * Recupera todos los roles reales disponibles.
@@ -19,19 +19,17 @@ export async function getAvailableRoles(): Promise<Role[]> {
 
     do {
 
-        const result = await apiRequest<PageResponse<Role>>(
+        const response = await apiRequest<unknown>(
             `/roles/?page=${page}&size=100`
         );
+        const result = validatePage<Role>(response);
 
-        if (
-            !result ||
-            !Array.isArray(result.content) ||
-            !Number.isInteger(result.totalPages) ||
-            result.totalPages < 0
-        ) {
-            throw new Error(
-                'No se ha recibido un listado válido de roles.'
-            );
+        // El selector necesita identificadores y nombres válidos de roles reales.
+        if (result.number !== page || result.content.some(role =>
+            !Number.isSafeInteger(role.roleId) || role.roleId <= 0 ||
+            typeof role.name !== 'string' || !role.name.trim()
+        )) {
+            throw new Error('No se ha recibido un listado válido de roles.');
         }
 
         roles.push(...result.content);

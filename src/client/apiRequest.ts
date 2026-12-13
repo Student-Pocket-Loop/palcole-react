@@ -9,6 +9,7 @@ import {
 } from './authTokens';
 
 import { MOCK_MODE } from './mockMode';
+import { getHttpErrorMessage } from './responseValidation';
 
 /** URL base del backend de Palcole. */
 const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
@@ -96,18 +97,11 @@ async function request<T>(
 
     if (!response.ok) {
 
-        const errorData = await response.json()
-            .catch(() => null);
-
-        const validationErrors = errorData?.errors
-            ? Object.values(errorData.errors).join(', ')
-            : '';
+        // Algunos errores del servidor no incluyen un cuerpo JSON.
+        const errorData: unknown = await response.json().catch(() => null);
 
         throw new ApiError(
-            validationErrors ||
-            errorData?.detail ||
-            errorData?.message ||
-            `Error HTTP ${response.status}`,
+            getHttpErrorMessage(errorData, response.status),
             response.status
         );
     }
@@ -118,9 +112,19 @@ async function request<T>(
 
     const content = await response.text();
 
-    return (
-        content ? JSON.parse(content) : undefined
-    ) as T;
+    // Se conserva la respuesta vacía para los endpoints que no devuelven datos.
+    if (!content.trim()) return undefined as T;
+
+    try {
+        return JSON.parse(content) as T;
+    } catch {
+        // Un HTTP 2xx con JSON incorrecto no equivale a una caída del servidor.
+        // No se activa el respaldo mock ni se reintenta una escritura.
+        const method = (options.method ?? 'GET').toUpperCase();
+        throw new Error(method === 'GET'
+            ? 'El backend ha devuelto una respuesta JSON no válida.'
+            : 'Respuesta incorrecta del servidor. Comprueba los datos antes de repetir la operación.');
+    }
 }
 
 /** Renovación compartida entre peticiones concurrentes. */
