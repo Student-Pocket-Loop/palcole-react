@@ -21,6 +21,7 @@ export default function useScrollReveal() {
 
     useEffect(() => {
 
+        /** Elemento HTML al que se aplica la animación. */
         const element = elementRef.current;
 
         if (!element) {

@@ -26,6 +26,7 @@ export default function RegisterPage({ onRegistered }: RegisterPageProps) {
     /**
      * Envía los datos de registro validados al servidor.
      * @param input Datos de la nueva cuenta.
+     * @returns No devuelve ningún valor.
      */
     const submit = (input: RegisterInput) => {
         if (mutation.isPending || mutation.isSuccess) return;
@@ -50,6 +51,11 @@ export default function RegisterPage({ onRegistered }: RegisterPageProps) {
                 <label htmlFor="register-username">Nombre de usuario:</label>
                 <input id="register-username" autoComplete="username" maxLength={100} aria-invalid={Boolean(errors.username)}
                     {...register('username', { required: 'Introduce un usuario.', maxLength: { value: 100, message: 'Máximo 100 caracteres.' },
+                        /**
+                         * Comprueba la longitud del nombre de usuario una vez normalizado.
+                         * @param value Valor que se desea validar.
+                         * @returns true si es válido o un mensaje de error.
+                         */
                         validate: value => value.trim().length >= 3 || 'El usuario debe tener al menos 3 caracteres.' })} />
                 {errors.username && <span className="status-error" role="alert">{errors.username.message}</span>}
                 <label htmlFor="register-email">Correo electrónico:</label>

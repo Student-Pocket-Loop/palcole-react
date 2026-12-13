@@ -68,6 +68,7 @@ export default function MockAuthProvider({
     children
 }: MockAuthProviderProps) {
 
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
 
     /** Perfil simulado en memoria, recuperable desde la sesión de la pestaña. */
@@ -106,6 +107,7 @@ export default function MockAuthProvider({
                 );
             }
 
+            /** Perfil de administrador ficticio recuperado de los datos locales. */
             const mockUser = getMockAdmin();
 
             if (!mockUser) {

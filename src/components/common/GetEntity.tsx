@@ -78,6 +78,7 @@ export default function GetEntity({
 
 }: GetEntityProps) {
 
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
 
     /** Referencia utilizada para animar la tarjeta. */

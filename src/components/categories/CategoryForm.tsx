@@ -10,6 +10,7 @@ import CrearEntidad from '../common/CrearEntidad';
  * @returns Datos que acepta la API.
  */
 function readInput(formData: FormData): CategoryInput {
+    /** Nombre del registro, sin espacios iniciales ni finales. */
     const name = String(formData.get('name') ?? '').trim();
     if (!name) throw new Error('El nombre de la categoría no puede estar vacío.');
     return { name };

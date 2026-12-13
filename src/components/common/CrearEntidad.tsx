@@ -84,6 +84,7 @@ export default function CrearEntidad<TInput, TResult>({
         mutation.reset();
 
         try {
+            /** Datos de entrada del DTO construidos por el conversor del formulario. */
             const input = readInput(formData);
             mutation.mutate(input);
         } catch (error) {

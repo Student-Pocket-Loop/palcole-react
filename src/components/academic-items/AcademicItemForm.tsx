@@ -10,7 +10,9 @@ import CrearEntidad from '../common/CrearEntidad';
  * @returns Datos que acepta la API.
  */
 function readInput(formData: FormData): AcademicItemInput {
+    /** Título del registro, sin espacios iniciales ni finales. */
     const title = String(formData.get('title') ?? '').trim();
+    /** Descripción del registro, sin espacios iniciales ni finales. */
     const description = String(formData.get('description') ?? '').trim();
     if (!title || !description) throw new Error('El título y la descripción son obligatorios.');
     return {

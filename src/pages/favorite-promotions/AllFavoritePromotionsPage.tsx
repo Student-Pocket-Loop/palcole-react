@@ -10,6 +10,7 @@ import favoritePromotionsMock from '../../data/favorite-promotions.json';
  */
 export default function AllFavoritePromotionsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<FavoritePromotion>(
         '/favorite-promotions/',
         favoritePromotionsMock as FavoritePromotion[]

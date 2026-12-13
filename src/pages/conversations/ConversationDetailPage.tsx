@@ -13,11 +13,15 @@ import MockNotice from '../../components/common/MockNotice';
  * @returns Tarjeta de detalle y acciones de administración.
  */
 export default function ConversationDetailPage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { id } = useParams<{ id: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
     /** Conserva el origen simulado al navegar, sin confundir identificadores locales y reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
     /** Ruta del recurso consultado en la API de Spring Boot. */
     const endpoint = `/conversations/${id}`;
@@ -29,19 +33,32 @@ export default function ConversationDetailPage() {
     /** Consulta del detalle con sus estados de carga, error y actualización. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['conversations', id, 'mock'] : ['conversations', id],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<Conversation>(endpoint, conversationsMock as Conversation[],
             entity => entity.conversationId === Number(id), mockOnly),
         enabled: validIds,
         retry: false
     });
+    /** Registro de conversación recuperado por la consulta. */
     const conversation = result?.data;
     /** Identifica los registros de solo lectura recuperados de los JSON. */
     const isMock = mockOnly || result?.source === 'mock';
 
     /** Mutación DELETE que elimina el registro real e invalida las consultas relacionadas. */
     const deleteMutation = useMutation<void, Error>({
+        /**
+         * Solicita la eliminación del registro al backend.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         retry: false,
+        /**
+         * Actualiza las consultas afectadas y, cuando corresponde, navega al registro guardado o al listado.
+         * @returns No devuelve ningún valor.
+         */
         onSuccess: () => {
             void queryClient.invalidateQueries();
             navigate(listPath);

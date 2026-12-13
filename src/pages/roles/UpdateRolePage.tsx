@@ -14,13 +14,17 @@ import MockNotice from '../../components/common/MockNotice';
  * @returns Formulario de actualización de registros reales.
  */
 export default function UpdateRolePage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { id } = useParams<{ id: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
     /** Mantiene los registros mock separados de los reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     /** Identificador entero positivo. */
     const validId = Number.isSafeInteger(Number(id)) && Number(id) > 0;
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
     /** Endpoint real utilizado para consultar y actualizar el registro. */
     const endpoint = `/roles/${id}`;
@@ -28,22 +32,36 @@ export default function UpdateRolePage() {
     /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['roles', id, 'edit', mockOnly ? 'mock' : 'api'],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<Role>(endpoint, rolesMock as Role[], (entity) => entity.roleId === Number(id), mockOnly),
         enabled: validId,
         retry: false
     });
 
+    /** Registro de rol recuperado por la consulta. */
     const role = result?.data;
     /** Identifica si el registro recuperado pertenece al respaldo simulado. */
     const isMock = mockOnly || result?.source === 'mock';
 
     /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<Role, Error, RoleInput>({
+        /**
+         * Valida las condiciones de escritura y envía los datos admitidos al backend.
+         * @param updatedEntity Datos de entrada de la operación.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: (updatedEntity) => {
             if (isMock || isFetching || !validId || !role) throw new Error('No se puede editar este registro.');
             return saveEntity<Role>(endpoint, 'PUT', updatedEntity);
         },
         retry: false,
+        /**
+         * Actualiza las consultas afectadas y, cuando corresponde, navega al registro guardado o al listado.
+         * @returns No devuelve ningún valor.
+         */
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ['roles'] });
             navigate(`/roles/${id}`);
@@ -57,6 +75,7 @@ export default function UpdateRolePage() {
      */
     const submitValid = (formData: FormData) => {
         if (!validId || isMock || isFetching || mutation.isPending || !role) return;
+        /** DTO con los atributos editables que se enviarán al servidor. */
         const updatedEntity: RoleInput = {
             name: String(formData.get('name') ?? '').trim(),
         };

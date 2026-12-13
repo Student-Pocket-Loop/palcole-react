@@ -10,6 +10,7 @@ import CrearEntidad from '../common/CrearEntidad';
  * @returns Datos que acepta la API.
  */
 function readInput(formData: FormData): MessageInput {
+    /** Contenido del mensaje sin espacios iniciales ni finales. */
     const content = String(formData.get('content') ?? '').trim();
     if (!content) throw new Error('El mensaje no puede estar vacío.');
     return {

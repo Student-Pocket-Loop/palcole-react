@@ -20,6 +20,7 @@ interface ValidatedFormProps {
  * @returns FormData compatible con los formularios existentes.
  */
 function toFormData(values: FieldValues): FormData {
+    /** Campos del formulario recopilados para su lectura o conversión a DTO. */
     const formData = new FormData();
     for (const [name, value] of Object.entries(values)) {
         if (value === undefined || value === null || value === false) continue;
@@ -44,6 +45,7 @@ function toFormData(values: FieldValues): FormData {
  * @returns Formulario reutilizable con validación.
  */
 export default function ValidatedForm({ children, onValid, disabled = false }: ValidatedFormProps) {
+    /** Instancia compartida de React Hook Form con sus reglas y métodos. */
     const methods = useForm<FieldValues>({
         mode: 'onSubmit',
         reValidateMode: 'onChange',

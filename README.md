@@ -196,6 +196,8 @@ palcole-react/
 │   └── logo1.png
 ├── src/
 │   ├── client/
+│   │   ├── responseValidation.ts
+│   │   └── ... servicios y cliente HTTP
 │   ├── components/
 │   │   ├── common/
 │   │   └── ... carpetas de las doce entidades
@@ -205,6 +207,7 @@ palcole-react/
 │   ├── layouts/
 │   ├── pages/
 │   │   ├── auth/
+│   │   ├── RouteErrorPage.tsx
 │   │   └── ... páginas de las doce entidades
 │   ├── routes/
 │   ├── styles/
@@ -467,6 +470,13 @@ Para volver al backend real, cerrar la sesión simulada, establecer `VITE_PALCOL
 | HTTP 409 | Mostrar el conflicto de integridad o estado |
 | HTTP 429 | Mostrar el error de limitación de solicitudes; evitar insistir en el login |
 | Error de red o HTTP 5xx | Avisar del error o utilizar el respaldo en las consultas que lo admiten |
+| Respuesta JSON incorrecta o estructura de página inválida | Mostrar un error de respuesta; no sustituirlo automáticamente por datos mock |
+| Respuesta de escritura vacía o con formato incorrecto | Avisar y comprobar si la operación se realizó antes de repetirla |
+| Error inesperado capturado por React Router | Mostrar una pantalla de recuperación con acceso al inicio y opción de recargar |
+
+[`responseValidation.ts`](src/client/responseValidation.ts) centraliza la comprobación de la estructura de `Page` y la extracción de mensajes HTTP. `entityApi.ts` y `roleApi.ts` reutilizan la validación de páginas; el cliente genérico de entidades comprueba también la identidad del registro consultado y que las respuestas de creación y edición sean objetos no vacíos. Estas comprobaciones estructurales no sustituyen la validación completa de los DTO en el servidor. El cliente HTTP distingue los errores de red y de estado HTTP de los JSON incorrectos, y `authTokens.ts` comprueba los tokens y su duración antes de almacenarlos.
+
+El router registra [`RouteErrorPage.tsx`](src/pages/RouteErrorPage.tsx) como `errorElement` de la ruta raíz. Si React Router captura un error inesperado, se muestra una pantalla de recuperación en lugar de la pantalla de error predeterminada. Las consultas y mutaciones siguen mostrando sus errores específicos. La pantalla de recuperación no implica que todos los errores posibles queden capturados.
 
 Las peticiones de escritura no se sustituyen por operaciones sobre mocks. Las eliminaciones requieren confirmación y las acciones se bloquean durante las mutaciones correspondientes. En el caso de las conversaciones se bloquea la edición si no se puede comprobar que no contienen mensajes.
 
@@ -507,7 +517,7 @@ No utilizar cuentas administrativas principales ni datos importantes para probar
 
 ## Documentación y mantenimiento
 
-El código utiliza comentarios JSDoc para explicar las responsabilidades de componentes, hooks, servicios, interfaces y operaciones. Los DTO TypeScript reflejan los atributos que admite la API. Las páginas de cada entidad conservan la separación entre listado, detalle, creación y edición.
+El código utiliza comentarios JSDoc para explicar las responsabilidades de componentes, hooks, servicios, interfaces y operaciones, incluyendo las entradas, los resultados y el estado de las consultas y mutaciones. La revisión final documenta también las variables de estado, los identificadores de ruta, los DTO de edición, los controles de paginación y la procedencia de los datos simulados. Las validaciones compartidas reducen la duplicación del cliente de API y del selector de roles. No se han añadido dependencias para estas mejoras. Los DTO TypeScript reflejan los atributos que admite la API. Las páginas de cada entidad conservan la separación entre listado, detalle, creación y edición.
 
 Para modificar una entidad, comprobar primero su controlador y DTO en el backend, adaptar los tipos del frontend, reutilizar los componentes comunes y revisar las claves de caché afectadas. Validar las reglas de negocio y las respuestas de error antes de integrar la modificación.
 
@@ -531,7 +541,7 @@ git checkout -b feature/nombre-tarea
 
 Tras modificar y comprobar los archivos, realizar un commit descriptivo y subir la rama para abrir una Pull Request hacia `develop`. Vincular la PR a la tarea correspondiente. Se utilizan mensajes de commit en español con prefijos como `feat:`, `fix:`, `docs:`, `refactor:` y `chore:`.
 
-La primera versión estable, [v1.0.0](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v1.0.0), ya está publicada. Las mejoras posteriores del CRUD, formularios y animaciones están integradas en `develop` y se incluirán en la siguiente release cuando se valide el conjunto. Este README describe la rama de desarrollo, no exclusivamente la etiqueta `v1.0.0`.
+La primera versión estable, [v1.0.0](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v1.0.0), constituye el primer hito del proyecto. La versión definitiva para la entrega es [v2.0.0](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v2.0.0), que incorpora todas las mejoras del CRUD, formularios, animaciones, documentación y tratamiento de errores desarrolladas mediante GitFlow. Este README documenta la versión `v2.0.0` de Palcole React.
 
 ## Resolución de problemas
 

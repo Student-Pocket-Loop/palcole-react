@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
  * @returns Formulario y posibles errores de autenticación.
  */
 export default function LoginPage() {
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const { login, isLoggingIn, sessionError } = useAuth();
     /** Mensaje de error devuelto por el Context. */
     const [error, setError] = useState('');

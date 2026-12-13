@@ -34,6 +34,7 @@ const ENTITIES: EntityCard[] = [
  * @returns Página principal de Palcole.
  */
 export default function MainPage() {
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const { user } = useAuth();
     return (
         <section className="main-page">

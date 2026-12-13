@@ -10,6 +10,7 @@ import messagesMock from '../../data/messages.json';
  */
 export default function AllMessagesPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<Message>(
         '/messages/',
         messagesMock as Message[]

@@ -41,10 +41,15 @@ export default function UserForm({ user }: UserFormProps) {
      * @returns DTO compatible con la operación solicitada.
      */
     const readInput = (formData: FormData): UserInput | UserUpdateInput => {
+        /** Nombre de usuario normalizado antes de enviar el formulario. */
         const username = String(formData.get('username') ?? '').trim();
+        /** Correo electrónico normalizado antes de enviar el formulario. */
         const email = String(formData.get('email') ?? '').trim();
+        /** Contraseña introducida, conservando su contenido original. */
         const password = String(formData.get('password') ?? '');
+        /** Identificador del rol seleccionado para la cuenta. */
         const rolesRoleId = Number(formData.get('rolesRoleId'));
+        /** Centro educativo indicado en el formulario. */
         const educationalCenter = String(formData.get('educationalCenter') ?? '').trim();
 
         if (!username || !email) throw new Error('El usuario y el correo son obligatorios.');

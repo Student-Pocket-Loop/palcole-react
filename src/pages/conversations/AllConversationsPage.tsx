@@ -10,6 +10,7 @@ import conversationsMock from '../../data/conversations.json';
  */
 export default function AllConversationsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<Conversation>(
         '/conversations/',
         conversationsMock as Conversation[]

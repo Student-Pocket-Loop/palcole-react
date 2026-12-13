@@ -15,36 +15,60 @@ import MockNotice from '../../components/common/MockNotice';
  * @returns Formulario de actualización de imagen.
  */
 export default function UpdateAcademicItemImagePage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { itemId, imageId } = useParams<{ itemId: string; imageId: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
+    /** Mantiene el origen simulado al consultar los datos y evita confundir identificadores reales y mock. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
+    /** Mensaje de validación local antes de iniciar la mutación. */
     const [validationError, setValidationError] = useState('');
+    /** Identificador numérico del artículo al que pertenece la imagen. */
     const article = Number(itemId);
+    /** Identificador numérico de la imagen que se desea reemplazar. */
     const identifier = Number(imageId);
+    /** Indica si todos los identificadores necesarios son enteros positivos válidos. */
     const validIds = Number.isSafeInteger(article) && article > 0 && Number.isSafeInteger(identifier) && identifier > 0;
     /** Endpoint real utilizado para consultar y actualizar el registro. */
     const endpoint = `/academic-items/${itemId}/images/${imageId}`;
     /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['academic-item-images', article, identifier, mockOnly ? 'mock' : 'detail'],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<AcademicItemImage>(endpoint, imagesMock,
             entity => entity.itemId === article && entity.imageId === identifier, mockOnly),
         enabled: validIds,
         retry: false
     });
+    /** Registro de imagen del artículo recuperado por la consulta. */
     const image = result?.data;
     /** Identifica si el registro recuperado pertenece al respaldo simulado. */
     const isMock = mockOnly || result?.source === 'mock';
+    /** Ruta del detalle del registro que se está editando. */
     const detailPath = `/academic-item-images/${itemId}/${imageId}`;
     /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<AcademicItemImage, Error, File>({
+        /**
+         * Valida las condiciones de escritura y envía los datos admitidos al backend.
+         * @param file Datos de entrada de la operación.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: file => {
             if (isMock || isFetching || !validIds || !image) throw new Error('No se puede editar esta imagen.');
             return replaceAcademicItemImage(article, identifier, file);
         },
         retry: false,
+        /**
+         * Actualiza las consultas afectadas y, cuando corresponde, navega al registro guardado o al listado.
+         * @returns Promesa que finaliza tras actualizar la caché.
+         */
         onSuccess: async () => {
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ['academic-item-images', article] }),
@@ -62,6 +86,7 @@ export default function UpdateAcademicItemImagePage() {
     const submitValid = (formData: FormData) => {
         if (!image || isMock || isFetching || mutation.isPending) return;
         setValidationError('');
+        /** Archivo seleccionado para reemplazar la imagen. */
         const file = formData.get('image');
         try {
             if (!(file instanceof File)) throw new Error('Selecciona una imagen.');

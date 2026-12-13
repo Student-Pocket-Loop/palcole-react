@@ -15,9 +15,13 @@ import MockNotice from '../../components/common/MockNotice';
  * @returns Formulario de actualización o aviso si no se puede editar.
  */
 export default function UpdateFavoritePromotionPage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { userId, promotionId } = useParams<{ userId: string; promotionId: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
     /** Conserva la procedencia mock incluso al acceder por URL directa. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
@@ -31,6 +35,10 @@ export default function UpdateFavoritePromotionPage() {
     /** Recupera los valores iniciales y separa la caché real de la simulada. */
     const { data: result, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['favorite-promotions', userId, promotionId, 'edit', mockOnly ? 'mock' : 'api'],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<FavoritePromotion>(endpoint, favoritePromotionsMock as FavoritePromotion[],
             entity => entity.userId === Number(userId) && entity.promotionId === Number(promotionId), mockOnly),
         enabled: validIds,
@@ -44,6 +52,11 @@ export default function UpdateFavoritePromotionPage() {
     const canEdit = Boolean(favoritePromotion);
     /** Mutación PUT real; el backend sigue siendo la autoridad de validación. */
     const mutation = useMutation<FavoritePromotion, Error, FavoritePromotionUpdateInput>({
+        /**
+         * Valida las condiciones de escritura y envía los datos admitidos al backend.
+         * @param input Datos de entrada de la operación.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: input => {
             if (!validIds || isMock || isError || isFetching || !canEdit) {
                 throw new Error('No se puede editar este registro.');
@@ -54,6 +67,11 @@ export default function UpdateFavoritePromotionPage() {
             return saveEntity<FavoritePromotion>(endpoint, 'PUT', input);
         },
         retry: false,
+        /**
+         * Actualiza las consultas afectadas y, cuando corresponde, navega al registro guardado o al listado.
+         * @param updated Resultado devuelto por la operación.
+         * @returns Promesa que finaliza tras actualizar la caché.
+         */
         onSuccess: async updated => {
             // Marca las consultas como obsoletas sin volver a pedir una clave antigua.
             await queryClient.invalidateQueries({ queryKey: ['favorite-promotions'], refetchType: 'none' });
@@ -75,6 +93,7 @@ export default function UpdateFavoritePromotionPage() {
      */
     const submitValid = (formData: FormData): void => {
         if (busy || !validIds) return;
+        /** DTO construido a partir de los campos ya validados. */
         const input: FavoritePromotionUpdateInput = {
             newPromotionId: Number(formData.get('newPromotionId'))
         };

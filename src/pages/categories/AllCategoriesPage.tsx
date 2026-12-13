@@ -10,6 +10,7 @@ import categoriesMock from '../../data/categories.json';
  */
 export default function AllCategoriesPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<Category>(
         '/categories/',
         categoriesMock as Category[]

@@ -7,6 +7,7 @@ import MainPage from './MainPage';
  * @returns Dashboard para administradores o pantalla de autenticación.
  */
 export default function HomePage() {
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const { isAdmin } = useAuth();
     return isAdmin ? <MainPage /> : <AuthPage />;
 }
