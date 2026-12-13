@@ -1,5 +1,7 @@
-import type { FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FormInput, FormTextarea } from '../../components/common/FormFields';
+import ValidatedForm from '../../components/common/ValidatedForm';
+import { MOCK_MODE } from '../../client/mockMode';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Promotion } from '../../types/Promotion';
 import type { PromotionInput } from '../../types/PromotionInput';
@@ -13,6 +15,11 @@ import MockNotice from '../../components/common/MockNotice';
  */
 export default function UpdatePromotionPage() {
     const { id } = useParams<{ id: string }>();
+    const [searchParams] = useSearchParams();
+    /** Mantiene los registros mock separados de los reales. */
+    const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
+    /** Identificador entero positivo. */
+    const validId = Number.isSafeInteger(Number(id)) && Number(id) > 0;
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     /** Endpoint real utilizado para consultar y actualizar el registro. */
@@ -20,19 +27,23 @@ export default function UpdatePromotionPage() {
 
     /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, isFetching } = useQuery({
-        queryKey: ['promotions', id],
-        queryFn: () => getEntity<Promotion>(endpoint, promotionsMock as Promotion[], (entity) => entity.promotionId === Number(id)),
-        enabled: Boolean(id),
+        queryKey: ['promotions', id, 'edit', mockOnly ? 'mock' : 'api'],
+        queryFn: () => getEntity<Promotion>(endpoint, promotionsMock as Promotion[], (entity) => entity.promotionId === Number(id), mockOnly),
+        enabled: validId,
         retry: false
     });
 
     const promotion = result?.data;
     /** Identifica si el registro recuperado pertenece al respaldo simulado. */
-    const isMock = result?.source === 'mock';
+    const isMock = mockOnly || result?.source === 'mock';
 
     /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<Promotion, Error, PromotionInput>({
-        mutationFn: (updatedEntity) => saveEntity<Promotion>(endpoint, 'PUT', updatedEntity),
+        mutationFn: (updatedEntity) => {
+            if (isMock || isFetching || !validId || !promotion) throw new Error('No se puede editar este registro.');
+            return saveEntity<Promotion>(endpoint, 'PUT', updatedEntity);
+        },
+        retry: false,
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ['promotions'] });
             navigate(`/promotions/${id}`);
@@ -41,13 +52,11 @@ export default function UpdatePromotionPage() {
 
     /**
      * Envía únicamente los atributos editables al servidor.
-     * @param event Evento de envío del formulario.
+     * @param formData Datos validados por React Hook Form.
      * @returns No devuelve ningún valor.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (isMock || isFetching || mutation.isPending || !promotion) return;
-        const formData = new FormData(event.currentTarget);
+    const submitValid = (formData: FormData) => {
+        if (!validId || isMock || isFetching || mutation.isPending || !promotion) return;
         const updatedEntity: PromotionInput = {
             categoryId: Number(formData.get('categoryId')),
             title: String(formData.get('title') ?? '').trim(),
@@ -63,7 +72,7 @@ export default function UpdatePromotionPage() {
     };
 
     if (isLoading) return <p className="status-loading">Cargando datos...</p>;
-    if (isError || !promotion) {
+    if (!validId || isError || !promotion) {
         return (
             <section className="form-page">
                 <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
@@ -94,38 +103,39 @@ export default function UpdatePromotionPage() {
                 <div className="status-error" role="alert">Error al actualizar: {mutation.error.message}</div>
             )}
 
-            <form key={promotion.promotionId} onSubmit={handleSubmit} className="entity-form">
+            <ValidatedForm key={promotion.promotionId} onValid={submitValid} disabled={isFetching || mutation.isPending}>
                 <label htmlFor="categoryId">Categoría ID:</label>
-                <input type="number" id="categoryId" name="categoryId" defaultValue={promotion.categoryId} min={1} required />
+                <FormInput type="number" id="categoryId" name="categoryId" defaultValue={promotion.categoryId} min={1} required />
 
                 <label htmlFor="title">Título:</label>
-                <input type="text" id="title" name="title" defaultValue={promotion.title} maxLength={150} required />
+                <FormInput type="text" id="title" name="title" defaultValue={promotion.title} maxLength={150} required />
 
                 <label htmlFor="description">Descripción:</label>
-                <textarea id="description" name="description" defaultValue={promotion.description ?? ''} rows={3} />
+                <FormTextarea id="description" name="description" defaultValue={promotion.description ?? ''} rows={3} />
 
                 <label htmlFor="originalPrice">Precio original (€):</label>
-                <input type="number" id="originalPrice" name="originalPrice" defaultValue={promotion.originalPrice} step="0.01" min={0} required />
+                <FormInput type="number" id="originalPrice" name="originalPrice" defaultValue={promotion.originalPrice} step="0.01" min={0} required />
 
                 <label htmlFor="discountPrice">Precio con descuento (€):</label>
-                <input type="number" id="discountPrice" name="discountPrice" defaultValue={promotion.discountPrice} step="0.01" min={0} required />
+                <FormInput type="number" id="discountPrice" name="discountPrice" defaultValue={promotion.discountPrice} step="0.01" min={0} required />
 
                 <label htmlFor="discountPercentage">Descuento (%):</label>
-                <input type="number" id="discountPercentage" name="discountPercentage" defaultValue={promotion.discountPercentage} min={0} max={100} required />
+                <FormInput type="number" id="discountPercentage" name="discountPercentage" defaultValue={promotion.discountPercentage} min={0} max={100} required />
 
                 <label htmlFor="promoCode">Código promocional:</label>
-                <input type="text" id="promoCode" name="promoCode" defaultValue={promotion.promoCode ?? ''} maxLength={50} />
+                <FormInput type="text" id="promoCode" name="promoCode" defaultValue={promotion.promoCode ?? ''} maxLength={50} />
 
                 <label htmlFor="startDate">Fecha de inicio:</label>
-                <input type="date" id="startDate" name="startDate" defaultValue={promotion.startDate} required />
+                <FormInput type="date" id="startDate" name="startDate" defaultValue={promotion.startDate} required />
 
                 <label htmlFor="endDate">Fecha de finalización:</label>
-                <input type="date" id="endDate" name="endDate" defaultValue={promotion.endDate} required />
+                <FormInput type="date" id="endDate" name="endDate" defaultValue={promotion.endDate} required rules={{ validate: (value, values) =>
+                    !values.startDate || String(value) >= String(values.startDate) || 'La fecha de fin debe ser posterior o igual a la de inicio.' }} />
 
                 <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
                     {mutation.isPending ? 'Guardando...' : 'Actualizar'}
                 </button>
-            </form>
+            </ValidatedForm>
 
             <Link to={`/promotions/${id}`} className="form-back-link">← Cancelar y volver</Link>
         </section>

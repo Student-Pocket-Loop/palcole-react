@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { Role } from '../../types/Role';
 import type { RoleInput } from '../../types/RoleInput';
 import { saveEntity } from '../../client/entityApi';
@@ -26,7 +27,7 @@ export default function RoleForm() {
             queryKeys={[['roles']]}
         >
             <label htmlFor="name">Nombre del rol:</label>
-            <input type="text" id="name" name="name" maxLength={100} required />
+            <FormInput type="text" id="name" name="name" maxLength={100} required />
         </CrearEntidad>
     );
 }

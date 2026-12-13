@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { Category } from '../../types/Category';
 import type { CategoryInput } from '../../types/CategoryInput';
 import { saveEntity } from '../../client/entityApi';
@@ -26,7 +27,7 @@ export default function CategoryForm() {
             queryKeys={[['categories']]}
         >
             <label htmlFor="name">Nombre de la categoría:</label>
-            <input type="text" id="name" name="name" maxLength={100} required />
+            <FormInput type="text" id="name" name="name" maxLength={100} required />
         </CrearEntidad>
     );
 }

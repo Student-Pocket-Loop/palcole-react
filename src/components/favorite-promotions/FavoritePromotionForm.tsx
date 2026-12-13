@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { FavoritePromotion } from '../../types/FavoritePromotion';
 import type { FavoritePromotionInput } from '../../types/FavoritePromotionInput';
 import { saveEntity } from '../../client/entityApi';
@@ -27,10 +28,10 @@ export default function FavoritePromotionForm() {
             queryKeys={[['favorite-promotions']]}
         >
             <label htmlFor="userId">Usuario ID:</label>
-            <input type="number" id="userId" name="userId" min={1} required />
+            <FormInput type="number" id="userId" name="userId" min={1} required />
 
             <label htmlFor="promotionId">Promoción ID:</label>
-            <input type="number" id="promotionId" name="promotionId" min={1} required />
+            <FormInput type="number" id="promotionId" name="promotionId" min={1} required />
         </CrearEntidad>
     );
 }

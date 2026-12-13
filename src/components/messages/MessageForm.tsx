@@ -1,3 +1,4 @@
+import { FormInput, FormTextarea } from '../common/FormFields';
 import type { Message } from '../../types/Message';
 import type { MessageInput } from '../../types/MessageInput';
 import { saveEntity } from '../../client/entityApi';
@@ -30,13 +31,13 @@ export default function MessageForm() {
             queryKeys={[['messages']]}
         >
             <label htmlFor="conversationId">Conversación ID:</label>
-            <input type="number" id="conversationId" name="conversationId" min={1} required />
+            <FormInput type="number" id="conversationId" name="conversationId" min={1} required />
 
             <label htmlFor="senderId">Remitente ID:</label>
-            <input type="number" id="senderId" name="senderId" min={1} required />
+            <FormInput type="number" id="senderId" name="senderId" min={1} required />
 
             <label htmlFor="content">Contenido del mensaje:</label>
-            <textarea id="content" name="content" rows={4} required />
+            <FormTextarea id="content" name="content" rows={4} required />
         </CrearEntidad>
     );
 }
