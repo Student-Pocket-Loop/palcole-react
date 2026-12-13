@@ -12,4 +12,7 @@ export interface UserInput {
 
     /** Identificador del rol asignado. */
     rolesRoleId: number;
+
+    /** Centro educativo opcional del usuario. */
+    educationalCenter?: string;
 }
