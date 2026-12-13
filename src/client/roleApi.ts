@@ -12,16 +12,21 @@ import { validatePage } from './responseValidation';
  */
 export async function getAvailableRoles(): Promise<Role[]> {
 
+    /** Acumulador de los roles reales recuperados de todas las páginas. */
     const roles: Role[] = [];
 
+    /** Índice de la página que se consulta, comenzando en cero. */
     let page = 0;
+    /** Número total de páginas disponibles. */
     let totalPages: number;
 
     do {
 
+        /** Respuesta HTTP recibida del servidor. */
         const response = await apiRequest<unknown>(
             `/roles/?page=${page}&size=100`
         );
+        /** Página de roles validada antes de acumular sus registros. */
         const result = validatePage<Role>(response);
 
         // El selector necesita identificadores y nombres válidos de roles reales.

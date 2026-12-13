@@ -25,6 +25,7 @@ export function registerRequest(input: RegisterInput): Promise<AuthUser> {
  * @returns Usuario y rol comprobados por el servidor.
  */
 export async function getMyProfile(): Promise<AuthUser> {
+    /** Perfil devuelto por la API para comprobar la identidad de la sesión. */
     const profile = await apiRequest<AuthUser>('/auth/me');
     if (!profile || !Number.isInteger(profile.userId) || !profile.username || !profile.userRolName) {
         if (getAccessToken()) expireSession();

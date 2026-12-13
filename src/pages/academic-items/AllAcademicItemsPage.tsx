@@ -10,6 +10,7 @@ import academicItemsMock from '../../data/academic-items.json';
  */
 export default function AllAcademicItemsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<AcademicItem>(
         '/academic-items/',
         academicItemsMock as AcademicItem[]

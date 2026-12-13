@@ -29,16 +29,20 @@ import MockNotice from '../../components/common/MockNotice';
  */
 export default function ReviewDetailPage() {
 
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { id } = useParams<{ id: string }>();
 
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
 
     /** Conserva el origen simulado al navegar. */
     const mockOnly = MOCK_MODE ||
         searchParams.get('mock') === '1';
 
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
 
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
 
     /** Ruta del recurso consultado en la API. */
@@ -66,6 +70,10 @@ export default function ReviewDetailPage() {
             ? ['reviews', id, 'mock']
             : ['reviews', id],
 
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<Review>(
             endpoint,
             reviewsMock,
@@ -91,6 +99,10 @@ export default function ReviewDetailPage() {
     /** Mutación que realiza el borrado lógico. */
     const deleteMutation = useMutation<void, Error>({
 
+        /**
+         * Solicita el borrado lógico de la valoración.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: () => apiRequest<void>(
             endpoint,
             { method: 'DELETE' }
@@ -98,6 +110,10 @@ export default function ReviewDetailPage() {
 
         retry: false,
 
+        /**
+         * Actualiza las consultas afectadas y, cuando corresponde, navega al registro guardado o al listado.
+         * @returns Promesa que finaliza tras actualizar la caché.
+         */
         onSuccess: async () => {
             await queryClient.invalidateQueries({
                 queryKey: ['reviews']

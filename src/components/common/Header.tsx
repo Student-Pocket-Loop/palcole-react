@@ -23,6 +23,7 @@ const NAV_ITEMS = [
  * @returns Cabecera pública o privada.
  */
 export default function Header() {
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const { user, isAdmin, logout } = useAuth();
     return (
         <header className="navbar">

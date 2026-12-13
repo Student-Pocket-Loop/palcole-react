@@ -10,6 +10,7 @@ import favoriteItemsMock from '../../data/favorite-items.json';
  */
 export default function AllFavoriteItemsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<FavoriteItem>(
         '/favorite-items/',
         favoriteItemsMock as FavoriteItem[]

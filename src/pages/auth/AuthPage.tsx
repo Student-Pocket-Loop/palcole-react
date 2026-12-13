@@ -16,6 +16,7 @@ import RegisterPage from './RegisterPage';
  */
 export default function AuthPage() {
 
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const {
         hasToken,
         user,
@@ -25,6 +26,7 @@ export default function AuthPage() {
         retryProfile
     } = useAuth();
 
+    /** Estado que alterna entre los formularios de inicio de sesión y registro. */
     const [showRegister, setShowRegister] =
         useState(false);
 

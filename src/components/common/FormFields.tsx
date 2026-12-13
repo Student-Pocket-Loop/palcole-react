@@ -34,6 +34,11 @@ function textRules(props: { required?: boolean; minLength?: number; maxLength?: 
         maxLength: props.maxLength === undefined ? undefined : {
             value: props.maxLength, message: `No puede superar ${props.maxLength} caracteres.`
         },
+        /**
+         * Comprueba que un campo de texto obligatorio no contenga únicamente espacios.
+         * @param value Valor que se desea validar.
+         * @returns true si es válido o un mensaje de error.
+         */
         validate: value => !props.required || typeof value !== 'string' || value.trim().length > 0
             || 'Este campo no puede contener solo espacios.'
     };
@@ -45,6 +50,7 @@ function textRules(props: { required?: boolean; minLength?: number; maxLength?: 
  * @returns Reglas aplicadas antes del envío.
  */
 function inputRules(props: FormInputProps): FieldRules {
+    /** Reglas de validación aplicables al campo según sus atributos. */
     const rules = textRules(props);
     if (props.type === 'email') {
         rules.pattern = { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Introduce un correo electrónico válido.' };
@@ -52,13 +58,18 @@ function inputRules(props: FormInputProps): FieldRules {
     if (props.type === 'number') {
         if (props.min !== undefined) rules.min = { value: Number(props.min), message: `El valor mínimo es ${props.min}.` };
         if (props.max !== undefined) rules.max = { value: Number(props.max), message: `El valor máximo es ${props.max}.` };
+        /** Comprueba que el número sea finito y respete el incremento permitido por el campo. */
         rules.validate = value => {
             if (value === '' || value === undefined || value === null) return true;
+            /** Valor numérico convertido para comprobar su formato. */
             const number = Number(value);
             if (!Number.isFinite(number)) return 'Introduce un número válido.';
             if (props.step !== 'any') {
+                /** Incremento permitido entre valores numéricos. */
                 const step = Number(props.step ?? 1);
+                /** Valor de referencia para comprobar los incrementos permitidos. */
                 const base = Number(props.min ?? 0);
+                /** Número de incrementos respecto al valor de referencia. */
                 const units = (number - base) / step;
                 if (Math.abs(units - Math.round(units)) > 1e-7) return `Introduce un valor con incrementos de ${step}.`;
             }
@@ -83,8 +94,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
  * @returns Input y mensaje de validación.
  */
 export function FormInput({ name, rules, ...props }: FormInputProps) {
+    /** Registro de campos y errores del formulario compartido. */
     const { register, formState: { errors } } = useFormContext();
+    /** Mensaje de error que React Hook Form ha asignado al campo. */
     const message = errors[name]?.message;
+    /** Identificador del mensaje de error asociado al campo para accesibilidad. */
     const errorId = `${props.id ?? name}-error`;
     return (
         <>
@@ -101,8 +115,11 @@ export function FormInput({ name, rules, ...props }: FormInputProps) {
  * @returns Selector y mensaje de validación.
  */
 export function FormSelect({ name, rules, ...props }: FormSelectProps) {
+    /** Registro de campos y errores del formulario compartido. */
     const { register, formState: { errors } } = useFormContext();
+    /** Mensaje de error que React Hook Form ha asignado al campo. */
     const message = errors[name]?.message;
+    /** Identificador del mensaje de error asociado al campo para accesibilidad. */
     const errorId = `${props.id ?? name}-error`;
     return (
         <>
@@ -121,8 +138,11 @@ export function FormSelect({ name, rules, ...props }: FormSelectProps) {
  * @returns Área de texto y mensaje de validación.
  */
 export function FormTextarea({ name, rules, ...props }: FormTextareaProps) {
+    /** Registro de campos y errores del formulario compartido. */
     const { register, formState: { errors } } = useFormContext();
+    /** Mensaje de error que React Hook Form ha asignado al campo. */
     const message = errors[name]?.message;
+    /** Identificador del mensaje de error asociado al campo para accesibilidad. */
     const errorId = `${props.id ?? name}-error`;
     return (
         <>

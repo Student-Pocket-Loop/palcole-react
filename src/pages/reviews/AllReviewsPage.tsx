@@ -10,6 +10,7 @@ import reviewsMock from '../../data/reviews.json';
  */
 export default function AllReviewsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<Review>(
         '/reviews/',
         reviewsMock as Review[]

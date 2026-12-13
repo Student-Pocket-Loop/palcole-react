@@ -28,6 +28,7 @@ export default function AcademicItemImageForm({ itemId, existingCount, isFetchin
      * @returns Archivos válidos que se subirán.
      */
     const readInput = (formData: FormData): File[] => {
+        /** Archivos de imagen seleccionados para la subida. */
         const files = formData.getAll('images').filter((file): file is File => file instanceof File);
         validateImageFiles(files, remaining);
         return files;

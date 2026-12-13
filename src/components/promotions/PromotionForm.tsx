@@ -10,8 +10,11 @@ import CrearEntidad from '../common/CrearEntidad';
  * @returns Datos que acepta la API.
  */
 function readInput(formData: FormData): PromotionInput {
+    /** Título del registro, sin espacios iniciales ni finales. */
     const title = String(formData.get('title') ?? '').trim();
+    /** Fecha de inicio de la promoción. */
     const startDate = String(formData.get('startDate') ?? '');
+    /** Fecha de finalización de la promoción. */
     const endDate = String(formData.get('endDate') ?? '');
     if (!title) throw new Error('El título es obligatorio.');
     if (endDate < startDate) throw new Error('La fecha final no puede ser anterior a la inicial.');

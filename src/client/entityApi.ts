@@ -27,8 +27,10 @@ export function getEntitiesPage<T>(
 
     return mockFallback(
         async () => {
+            /** Separador que permite añadir la paginación conservando los parámetros existentes. */
             const separator = endpoint.includes('?') ? '&' : '?';
 
+            /** Respuesta del servidor que se comprueba antes de procesar la escritura o consulta. */
             const result = await apiRequest<unknown>(
                 `${endpoint}${separator}page=${page}&size=${size}`
             );
@@ -36,10 +38,14 @@ export function getEntitiesPage<T>(
             return validatePage<T>(result);
         },
         () => {
+            /** Número total de registros disponibles. */
             const totalElements = mocks.length;
+            /** Número total de páginas disponibles. */
             const totalPages = Math.ceil(totalElements / size);
+            /** Índice del primer registro de la página simulada. */
             const start = page * size;
 
+            /** Registros simulados que pertenecen a la página solicitada. */
             const content = mocks.slice(start, start + size);
 
             return {
@@ -70,6 +76,7 @@ export async function getEntities<T>(
     mocks: T[]
 ): Promise<DataResult<T[]>> {
 
+    /** Página de entidades recibida con su origen real o simulado. */
     const result = await getEntitiesPage(
         endpoint,
         mocks,
@@ -107,6 +114,7 @@ export async function getEntity<T>(
      * @returns Registro mock encontrado.
      */
     const findMock = (): T => {
+        /** Registro localizado o recibido del servidor. */
         const entity = mocks.find(predicate);
 
         if (!entity) {
@@ -127,6 +135,7 @@ export async function getEntity<T>(
 
     return mockFallback(
         async () => {
+            /** Registro localizado o recibido del servidor. */
             const entity = await apiRequest<T>(endpoint);
             if (!isRecord(entity) || !predicate(entity)) {
                 throw new Error('La API no ha devuelto el registro solicitado.');
@@ -152,6 +161,7 @@ export async function saveEntity<T>(
     body: object
 ): Promise<T> {
 
+    /** Respuesta del servidor que se comprueba antes de procesar la escritura o consulta. */
     const result = await apiRequest<T>(endpoint, {
         method,
         body: JSON.stringify(body)

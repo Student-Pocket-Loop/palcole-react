@@ -14,17 +14,25 @@ import { MOCK_MODE } from '../../client/mockMode';
  */
 export default function UpdateUserPage() {
 
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { id } = useParams<{ id: string }>();
 
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
 
+    /** Indica si el registro o consulta pertenece al modo simulado de solo lectura. */
     const isMock = MOCK_MODE ||
         searchParams.get('mock') === '1';
 
+    /** Consulta del usuario real que proporciona los valores iniciales del formulario de edición. */
     const userQuery = useQuery({
 
         queryKey: ['users', id, 'edit'],
 
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => apiRequest<User>(`/users/${id}`),
 
         enabled: Boolean(id) && !isMock,

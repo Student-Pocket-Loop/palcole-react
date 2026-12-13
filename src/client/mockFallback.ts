@@ -30,6 +30,7 @@ export async function mockFallback<T>(
 ): Promise<DataResult<T>> {
 
     try {
+        /** Datos obtenidos de la petición real antes de identificar su procedencia. */
         const data = await request();
 
         return {

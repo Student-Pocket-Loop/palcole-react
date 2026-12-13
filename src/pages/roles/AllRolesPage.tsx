@@ -10,6 +10,7 @@ import rolesMock from '../../data/roles.json';
  */
 export default function AllRolesPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<Role>(
         '/roles/',
         rolesMock as Role[]

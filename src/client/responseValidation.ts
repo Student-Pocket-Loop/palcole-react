@@ -31,6 +31,7 @@ export function validatePage<T>(value: unknown): PageResponse<T> {
         throw new Error('La API no ha devuelto una página válida.');
     }
 
+    /** Campos de la página recibida que se validan antes de devolverla. */
     const { content, number, size, totalElements, totalPages, numberOfElements, first, last, empty } = value;
 
     if (
@@ -67,7 +68,9 @@ export function validatePage<T>(value: unknown): PageResponse<T> {
  */
 export function getHttpErrorMessage(value: unknown, status: number): string {
     if (isRecord(value)) {
+        /** Errores de validación devueltos en el cuerpo de la respuesta. */
         const errors = value.errors;
+        /** Mensajes extraídos de la respuesta o lista de mensajes recuperada de la conversación. */
         const messages = (Array.isArray(errors) ? errors : isRecord(errors) ? Object.values(errors) : [])
             .flatMap(error => Array.isArray(error) ? error : [error])
             .filter((error): error is string => typeof error === 'string' && error.trim().length > 0);

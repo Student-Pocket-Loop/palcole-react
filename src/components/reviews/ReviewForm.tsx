@@ -11,7 +11,9 @@ import CrearEntidad from '../common/CrearEntidad';
  * @returns DTO de creación de valoración.
  */
 function readInput(formData: FormData): ReviewInput {
+    /** Comentario de la valoración sin espacios exteriores. */
     const comment = String(formData.get('comment') ?? '').trim();
+    /** Puntuación numérica seleccionada para la valoración. */
     const rating = Number(formData.get('rating'));
     if (!comment) throw new Error('El comentario no puede estar vacío.');
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -29,6 +31,7 @@ function readInput(formData: FormData): ReviewInput {
  * @returns Formulario de valoración.
  */
 export default function ReviewForm() {
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
     /** Identificador opcional recibido desde el detalle de una transacción completada. */
     const transactionId = Number(searchParams.get('transactionId'));

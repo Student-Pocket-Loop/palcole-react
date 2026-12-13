@@ -89,6 +89,7 @@ export default function usePagination<T>(
 
         /** Recupera la página solicitada y consulta la última válida si el total se ha reducido. */
         queryFn: async () => {
+            /** Página de entidades recibida con su origen real o simulado. */
             const result = await getEntitiesPage<T>(
                 url,
                 mocks,
@@ -96,6 +97,7 @@ export default function usePagination<T>(
                 size
             );
 
+            /** Último índice de página válido según el total recibido. */
             const lastPage = Math.max(
                 0,
                 result.data.totalPages - 1

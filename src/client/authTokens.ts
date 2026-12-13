@@ -30,6 +30,7 @@ export function getRefreshToken(): string | null {
  * @returns true si ha caducado o está a punto de caducar.
  */
 export function accessTokenExpired(): boolean {
+    /** Fecha de expiración del token de acceso almacenada en milisegundos. */
     const expiresAt = localStorage.getItem(EXPIRES_AT_KEY);
     return expiresAt !== null && Number(expiresAt) <= Date.now() + 5000;
 }

@@ -19,6 +19,7 @@ interface AuthProviderProps {
  * @returns Proveedor del estado de autenticación.
  */
 export default function AuthProvider({ children }: AuthProviderProps) {
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
     /** Estado que indica si existe un token de acceso guardado. */
     const [hasToken, setHasToken] = useState(() => Boolean(getAccessToken()));
@@ -37,11 +38,21 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
     /** Mutación de login real que obtiene y almacena los tokens de Spring. */
     const loginMutation = useMutation({
+        /**
+         * Solicita y almacena los tokens de una sesión real.
+         * @param input Credenciales del formulario de acceso.
+         * @returns Promesa que finaliza al almacenar los tokens.
+         */
         mutationFn: async (input: LoginInput) => {
+            /** Tokens devueltos por la petición de inicio de sesión. */
             const tokens = await loginRequest(input);
             saveTokens(tokens);
         },
         retry: false,
+        /**
+         * Actualiza el estado de sesión y limpia las consultas anteriores tras autenticar.
+         * @returns No devuelve ningún valor.
+         */
         onSuccess: () => {
             // Nunca reutilizamos datos de una cuenta anterior.
             queryClient.removeQueries();
@@ -52,7 +63,10 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
     /** Escucha las renovaciones inválidas notificadas por el cliente HTTP. */
     useEffect(() => {
-        /** Gestiona el evento de caducidad eliminando la sesión y la caché de consultas. */
+        /**
+         * Gestiona el evento de caducidad eliminando la sesión y la caché de consultas.
+         * @returns No devuelve ningún valor.
+         */
         const handleExpired = () => {
             setHasToken(false);
             setSessionMessage('La sesión ha caducado. Inicia sesión de nuevo.');
@@ -87,6 +101,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
     // Una sesión ya verificada puede seguir consultando mocks ante fallos temporales.
     // Una recarga sin conexión no concede acceso: aún no se ha verificado el perfil.
+    /** Indica si el error del perfil es temporal y permite conservar los datos de sesión ya comprobados. */
     const temporaryFailure = profileQuery.error instanceof ApiError &&
         (profileQuery.error.status === 0 || profileQuery.error.status >= 500);
     /** Perfil validado, conservado ante un fallo temporal si ya se había recuperado. */
@@ -105,6 +120,10 @@ export default function AuthProvider({ children }: AuthProviderProps) {
             sessionError: sessionMessage ?? (hasToken && profileQuery.isError ? profileQuery.error.message : null),
             login,
             logout,
+            /**
+             * Vuelve a solicitar el perfil autenticado.
+             * @returns No devuelve ningún valor.
+             */
             retryProfile: () => { void profileQuery.refetch(); }
         }}>
             {children}

@@ -19,6 +19,7 @@ export default function PaginationControls({
     pagination
 }: PaginationControlsProps) {
 
+    /** Página actual, totales y acciones de navegación expuestas por usePagination. */
     const {
         page,
         totalPages,
