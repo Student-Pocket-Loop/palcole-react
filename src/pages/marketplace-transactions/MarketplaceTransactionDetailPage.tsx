@@ -105,6 +105,9 @@ export default function MarketplaceTransactionDetailPage() {
             {isReserved && !isMock && !canComplete && <p>Solo el vendedor autenticado puede confirmar la entrega.</p>}
             <div className="detail-actions">
                 <Link to={listPath} className="btn-back">← Volver</Link>
+                {isReserved && !busy && !transitionDone && (
+                    <Link to={`/marketplace-transactions/edit/${transaction.transactionId}`} className="btn-edit">Editar</Link>
+                )}
                 {isReserved && !isMock && canComplete && (
                     <button type="button" className="btn-edit" disabled={busy || transitionDone} onClick={() => {
                         if (!busy && !transitionDone && canComplete && confirm('¿Confirmar la entrega del artículo?')) completeMutation.mutate();

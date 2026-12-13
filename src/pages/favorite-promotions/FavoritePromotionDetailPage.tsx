@@ -73,6 +73,9 @@ export default function FavoritePromotionDetailPage() {
             {deleteMutation.isError && <div className="status-error" role="alert">Error al eliminar: {deleteMutation.error.message}</div>}
             <div className="detail-actions">
                 <Link to={listPath} className="btn-back">← Volver</Link>
+                {!busy && (
+                    <Link to={`/favorite-promotions/edit/${favoritePromotion.userId}/${favoritePromotion.promotionId}`} className="btn-edit">Editar</Link>
+                )}
                 <button type="button" className="btn-delete" disabled={busy} onClick={() => {
                     if (!busy && confirm('¿Seguro que quieres eliminar este registro?')) deleteMutation.mutate();
                 }}>
