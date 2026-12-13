@@ -1,3 +1,4 @@
+import { FormInput, FormSelect, FormTextarea } from '../common/FormFields';
 import type { AcademicItem } from '../../types/AcademicItem';
 import type { AcademicItemInput } from '../../types/AcademicItemInput';
 import { saveEntity } from '../../client/entityApi';
@@ -36,41 +37,41 @@ export default function AcademicItemForm() {
             queryKeys={[['academic-items']]}
         >
             <label htmlFor="studentId">Estudiante ID:</label>
-            <input type="number" id="studentId" name="studentId" min={1} required />
+            <FormInput type="number" id="studentId" name="studentId" min={1} required />
 
             <label htmlFor="categoryId">Categoría ID:</label>
-            <input type="number" id="categoryId" name="categoryId" min={1} required />
+            <FormInput type="number" id="categoryId" name="categoryId" min={1} required />
 
             <label htmlFor="title">Título:</label>
-            <input type="text" id="title" name="title" maxLength={150} required />
+            <FormInput type="text" id="title" name="title" maxLength={150} required />
 
             <label htmlFor="description">Descripción:</label>
-            <textarea id="description" name="description" rows={3} required />
+            <FormTextarea id="description" name="description" rows={3} required />
 
             <label htmlFor="price">Precio (€):</label>
-            <input type="number" id="price" name="price" step="0.01" min={0} />
+            <FormInput type="number" id="price" name="price" step="0.01" min={0} />
 
             <label htmlFor="itemCondition">Condición:</label>
-            <select id="itemCondition" name="itemCondition" required>
+            <FormSelect id="itemCondition" name="itemCondition" required>
                 <option value="NUEVO">Nuevo</option>
                 <option value="COMO_NUEVO">Como nuevo</option>
                 <option value="USADO">Usado</option>
                 <option value="DETERIORADO">Deteriorado</option>
-            </select>
+            </FormSelect>
 
             <label htmlFor="listingType">Tipo de anuncio:</label>
-            <select id="listingType" name="listingType" required>
+            <FormSelect id="listingType" name="listingType" required>
                 <option value="VENTA">Venta</option>
                 <option value="INTERCAMBIO">Intercambio</option>
                 <option value="REGALO">Regalo</option>
-            </select>
+            </FormSelect>
 
             <label htmlFor="saleStatus">Estado de venta:</label>
-            <select id="saleStatus" name="saleStatus" required>
+            <FormSelect id="saleStatus" name="saleStatus" required>
                 <option value="DISPONIBLE">Disponible</option>
                 <option value="RESERVADO">Reservado</option>
                 <option value="ENTREGADO">Entregado</option>
-            </select>
+            </FormSelect>
         </CrearEntidad>
     );
 }

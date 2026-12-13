@@ -1,3 +1,4 @@
+import { FormInput, FormSelect, FormTextarea } from '../common/FormFields';
 import { useSearchParams } from 'react-router-dom';
 import type { Review } from '../../types/Review';
 import type { ReviewInput } from '../../types/ReviewInput';
@@ -42,18 +43,18 @@ export default function ReviewForm() {
                 successMessage={result => `Valoración creada correctamente. ID: ${result.reviewId}`}
             >
                 <label htmlFor="transactionId">ID de la transacción completada:</label>
-                <input type="number" id="transactionId" name="transactionId" min="1" step="1"
+                <FormInput type="number" id="transactionId" name="transactionId" min="1" step="1"
                     defaultValue={Number.isSafeInteger(transactionId) && transactionId > 0 ? transactionId : undefined} required />
                 <label htmlFor="rating">Puntuación:</label>
-                <select id="rating" name="rating" defaultValue="5" required>
+                <FormSelect id="rating" name="rating" defaultValue="5" required>
                     <option value="1">1 estrella</option>
                     <option value="2">2 estrellas</option>
                     <option value="3">3 estrellas</option>
                     <option value="4">4 estrellas</option>
                     <option value="5">5 estrellas</option>
-                </select>
+                </FormSelect>
                 <label htmlFor="comment">Comentario:</label>
-                <textarea id="comment" name="comment" rows={5} maxLength={2000} required />
+                <FormTextarea id="comment" name="comment" rows={5} maxLength={2000} required />
             </CrearEntidad>
         </>
     );

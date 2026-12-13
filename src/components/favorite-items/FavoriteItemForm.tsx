@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { FavoriteItem } from '../../types/FavoriteItem';
 import type { FavoriteItemInput } from '../../types/FavoriteItemInput';
 import { saveEntity } from '../../client/entityApi';
@@ -27,10 +28,10 @@ export default function FavoriteItemForm() {
             queryKeys={[['favorite-items']]}
         >
             <label htmlFor="userId">Usuario ID:</label>
-            <input type="number" id="userId" name="userId" min={1} required />
+            <FormInput type="number" id="userId" name="userId" min={1} required />
 
             <label htmlFor="itemId">Artículo ID:</label>
-            <input type="number" id="itemId" name="itemId" min={1} required />
+            <FormInput type="number" id="itemId" name="itemId" min={1} required />
         </CrearEntidad>
     );
 }

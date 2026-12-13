@@ -1,5 +1,7 @@
-import type { FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FormInput } from '../../components/common/FormFields';
+import ValidatedForm from '../../components/common/ValidatedForm';
+import { MOCK_MODE } from '../../client/mockMode';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Role } from '../../types/Role';
 import type { RoleInput } from '../../types/RoleInput';
@@ -13,6 +15,11 @@ import MockNotice from '../../components/common/MockNotice';
  */
 export default function UpdateRolePage() {
     const { id } = useParams<{ id: string }>();
+    const [searchParams] = useSearchParams();
+    /** Mantiene los registros mock separados de los reales. */
+    const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
+    /** Identificador entero positivo. */
+    const validId = Number.isSafeInteger(Number(id)) && Number(id) > 0;
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     /** Endpoint real utilizado para consultar y actualizar el registro. */
@@ -20,19 +27,23 @@ export default function UpdateRolePage() {
 
     /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, isFetching } = useQuery({
-        queryKey: ['roles', id],
-        queryFn: () => getEntity<Role>(endpoint, rolesMock as Role[], (entity) => entity.roleId === Number(id)),
-        enabled: Boolean(id),
+        queryKey: ['roles', id, 'edit', mockOnly ? 'mock' : 'api'],
+        queryFn: () => getEntity<Role>(endpoint, rolesMock as Role[], (entity) => entity.roleId === Number(id), mockOnly),
+        enabled: validId,
         retry: false
     });
 
     const role = result?.data;
     /** Identifica si el registro recuperado pertenece al respaldo simulado. */
-    const isMock = result?.source === 'mock';
+    const isMock = mockOnly || result?.source === 'mock';
 
     /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<Role, Error, RoleInput>({
-        mutationFn: (updatedEntity) => saveEntity<Role>(endpoint, 'PUT', updatedEntity),
+        mutationFn: (updatedEntity) => {
+            if (isMock || isFetching || !validId || !role) throw new Error('No se puede editar este registro.');
+            return saveEntity<Role>(endpoint, 'PUT', updatedEntity);
+        },
+        retry: false,
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ['roles'] });
             navigate(`/roles/${id}`);
@@ -41,13 +52,11 @@ export default function UpdateRolePage() {
 
     /**
      * Envía únicamente los atributos editables al servidor.
-     * @param event Evento de envío del formulario.
+     * @param formData Datos validados por React Hook Form.
      * @returns No devuelve ningún valor.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (isMock || isFetching || mutation.isPending || !role) return;
-        const formData = new FormData(event.currentTarget);
+    const submitValid = (formData: FormData) => {
+        if (!validId || isMock || isFetching || mutation.isPending || !role) return;
         const updatedEntity: RoleInput = {
             name: String(formData.get('name') ?? '').trim(),
         };
@@ -55,7 +64,7 @@ export default function UpdateRolePage() {
     };
 
     if (isLoading) return <p className="status-loading">Cargando datos...</p>;
-    if (isError || !role) {
+    if (!validId || isError || !role) {
         return (
             <section className="form-page">
                 <div className="status-error" role="alert">{error?.message ?? 'Registro no encontrado'}</div>
@@ -86,14 +95,14 @@ export default function UpdateRolePage() {
                 <div className="status-error" role="alert">Error al actualizar: {mutation.error.message}</div>
             )}
 
-            <form key={role.roleId} onSubmit={handleSubmit} className="entity-form">
+            <ValidatedForm key={role.roleId} onValid={submitValid} disabled={isFetching || mutation.isPending}>
                 <label htmlFor="name">Nombre del rol:</label>
-                <input type="text" id="name" name="name" defaultValue={role.name} maxLength={100} required />
+                <FormInput type="text" id="name" name="name" defaultValue={role.name} maxLength={100} required />
 
                 <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
                     {mutation.isPending ? 'Guardando...' : 'Actualizar'}
                 </button>
-            </form>
+            </ValidatedForm>
 
             <Link to={`/roles/${id}`} className="form-back-link">← Cancelar y volver</Link>
         </section>

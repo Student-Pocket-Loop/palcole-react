@@ -1,4 +1,6 @@
-import type { FormEvent } from 'react';
+import { FormInput } from '../../components/common/FormFields';
+import ValidatedForm from '../../components/common/ValidatedForm';
+import { MOCK_MODE } from '../../client/mockMode';
 import { useState } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -15,7 +17,7 @@ import MockNotice from '../../components/common/MockNotice';
 export default function UpdateAcademicItemImagePage() {
     const { itemId, imageId } = useParams<{ itemId: string; imageId: string }>();
     const [searchParams] = useSearchParams();
-    const mockOnly = searchParams.get('mock') === '1';
+    const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const [validationError, setValidationError] = useState('');
@@ -34,11 +36,15 @@ export default function UpdateAcademicItemImagePage() {
     });
     const image = result?.data;
     /** Identifica si el registro recuperado pertenece al respaldo simulado. */
-    const isMock = result?.source === 'mock';
+    const isMock = mockOnly || result?.source === 'mock';
     const detailPath = `/academic-item-images/${itemId}/${imageId}`;
     /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<AcademicItemImage, Error, File>({
-        mutationFn: file => replaceAcademicItemImage(article, identifier, file),
+        mutationFn: file => {
+            if (isMock || isFetching || !validIds || !image) throw new Error('No se puede editar esta imagen.');
+            return replaceAcademicItemImage(article, identifier, file);
+        },
+        retry: false,
         onSuccess: async () => {
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ['academic-item-images', article] }),
@@ -50,14 +56,12 @@ export default function UpdateAcademicItemImagePage() {
 
     /**
      * Valida el archivo y solicita el reemplazo mediante PUT real.
-     * @param event Evento de envío del formulario.
+     * @param formData Datos validados por React Hook Form.
      * @returns No devuelve ningún valor.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const submitValid = (formData: FormData) => {
         if (!image || isMock || isFetching || mutation.isPending) return;
         setValidationError('');
-        const formData = new FormData(event.currentTarget);
         const file = formData.get('image');
         try {
             if (!(file instanceof File)) throw new Error('Selecciona una imagen.');
@@ -93,13 +97,16 @@ export default function UpdateAcademicItemImagePage() {
             <p>Selecciona una nueva imagen JPEG, PNG o WebP de hasta 10 MB.</p>
             {validationError && <div className="status-error" role="alert">{validationError}</div>}
             {mutation.isError && <div className="status-error" role="alert">{mutation.error.message}</div>}
-            <form onSubmit={handleSubmit} className="entity-form">
+            <ValidatedForm onValid={submitValid} disabled={isFetching || mutation.isPending}>
                 <label htmlFor="image">Nueva imagen:</label>
-                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required />
+                <FormInput type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required rules={{ validate: value => {
+                    try { validateImageFiles(Array.from(value as FileList), 1); return true; }
+                    catch (error) { return error instanceof Error ? error.message : 'Archivo no válido.'; }
+                } }} />
                 <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
                     {mutation.isPending ? 'Guardando...' : 'Reemplazar imagen'}
                 </button>
-            </form>
+            </ValidatedForm>
             <Link to={detailPath} className="form-back-link">← Cancelar y volver</Link>
         </section>
     );
