@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import HomePage from '../pages/HomePage';
 import ProtectedRoute from './ProtectedRoute';
+import RouteErrorPage from '../pages/RouteErrorPage';
 import AllUsersPage from "../pages/users/AllUsersPage";
 import InsertUserPage from "../pages/users/InsertUserPage";
 import UserDetailPage from "../pages/users/UserDetailPage";
@@ -56,6 +57,7 @@ export const PalcoleRouter = createBrowserRouter([
     {
         path: '/',
         element: <MainLayout />,
+        errorElement: <RouteErrorPage />,
         children: [
             { index: true, element: <HomePage /> },
             {
