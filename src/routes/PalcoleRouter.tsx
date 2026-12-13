@@ -45,9 +45,11 @@ import UpdateAcademicItemImagePage from "../pages/academic-item-images/UpdateAca
 import AllMarketplaceTransactionsPage from "../pages/marketplace-transactions/AllMarketplaceTransactionsPage";
 import InsertMarketplaceTransactionPage from "../pages/marketplace-transactions/InsertMarketplaceTransactionPage";
 import MarketplaceTransactionDetailPage from "../pages/marketplace-transactions/MarketplaceTransactionDetailPage";
+import UpdateMarketplaceTransactionPage from "../pages/marketplace-transactions/UpdateMarketplaceTransactionPage";
 import AllReviewsPage from "../pages/reviews/AllReviewsPage";
 import InsertReviewPage from "../pages/reviews/InsertReviewPage";
 import ReviewDetailPage from "../pages/reviews/ReviewDetailPage";
+import UpdateReviewPage from "../pages/reviews/UpdateReviewPage";
 
 /** Rutas públicas y privadas de Palcole; / permanece como página principal. */
 export const PalcoleRouter = createBrowserRouter([
@@ -112,10 +114,12 @@ export const PalcoleRouter = createBrowserRouter([
                     { path: "marketplace-transactions", element: <AllMarketplaceTransactionsPage /> },
                     { path: "marketplace-transactions/new", element: <InsertMarketplaceTransactionPage /> },
                     { path: "marketplace-transactions/:id", element: <MarketplaceTransactionDetailPage /> },
+                    { path: "marketplace-transactions/edit/:id", element: <UpdateMarketplaceTransactionPage /> },
 
                     { path: "reviews", element: <AllReviewsPage /> },
                     { path: "reviews/new", element: <InsertReviewPage /> },
                     { path: "reviews/:id", element: <ReviewDetailPage /> },
+                    { path: "reviews/edit/:id", element: <UpdateReviewPage /> },
                 ]
             },
             { path: '*', element: <Navigate to="/" replace /> }

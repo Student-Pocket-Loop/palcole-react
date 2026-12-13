@@ -27,6 +27,7 @@ export function FavoritePromotionCard({
             title="Promoción favorita"
             badge={`#${favoritePromotion.userId} · #${favoritePromotion.promotionId}`}
             detailPath={`/favorite-promotions/${favoritePromotion.userId}/${favoritePromotion.promotionId}`}
+            editPath={`/favorite-promotions/edit/${favoritePromotion.userId}/${favoritePromotion.promotionId}`}
             isMock={isMock}
         >
 

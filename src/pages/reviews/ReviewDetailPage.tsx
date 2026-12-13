@@ -23,7 +23,7 @@ import MockNotice from '../../components/common/MockNotice';
 
 /**
  * Consulta todos los atributos de una valoración,
- * incluido su artículo, y permite su borrado lógico.
+ * incluido su artículo, y permite editarla o eliminarla lógicamente.
  *
  * @returns Tarjeta de detalle de la valoración.
  */
@@ -244,6 +244,12 @@ export default function ReviewDetailPage() {
                 <Link to={listPath} className="btn-back">
                     ← Volver
                 </Link>
+
+                {!review.deletedAt && !busy && (
+                    <Link to={`/reviews/edit/${review.reviewId}`} className="btn-edit">
+                        Editar
+                    </Link>
+                )}
 
                 {!review.deletedAt && (
                     <button

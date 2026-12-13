@@ -30,6 +30,7 @@ export function ReviewCard({
             title="Valoración"
             badge={`#${review.reviewId}`}
             detailPath={`/reviews/${review.reviewId}`}
+            editPath={!review.deletedAt ? `/reviews/edit/${review.reviewId}` : undefined}
             isMock={isMock}
             canDelete={!review.deletedAt}
             confirmationMessage="¿Seguro que quieres eliminar esta valoración?"

@@ -27,6 +27,7 @@ export function FavoriteItemCard({
             title="Recurso favorito"
             badge={`#${favoriteItem.userId} · #${favoriteItem.itemId}`}
             detailPath={`/favorite-items/${favoriteItem.userId}/${favoriteItem.itemId}`}
+            editPath={`/favorite-items/edit/${favoriteItem.userId}/${favoriteItem.itemId}`}
             isMock={isMock}
         >
 
