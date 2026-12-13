@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import type { RegisterInput } from '../../types/Auth';
 import { registerRequest } from '../../client/authApi';
 
 /** Regla de contraseña del ejemplo de autenticación del profesor. */
@@ -13,41 +13,24 @@ interface RegisterPageProps {
 }
 
 /**
- * Permite registrar un usuario con las reglas del ejemplo y el email de Palcole.
+ * Registra una cuenta mediante React Hook Form y React Query.
  * @param props Acción para cambiar al login.
  * @returns Formulario y resultado de la petición.
  */
 export default function RegisterPage({ onRegistered }: RegisterPageProps) {
-    /** Nombre de usuario que se desea registrar. */
-    const [username, setUsername] = useState('');
-    /** Correo electrónico de la cuenta que se desea registrar. */
-    const [email, setEmail] = useState('');
-    /** Contraseña introducida para el registro, mantenida en memoria del formulario. */
-    const [password, setPassword] = useState('');
-    /** Mensaje de validación local o de error del registro. */
-    const [error, setError] = useState('');
-    /** Mutación que registra una cuenta real mediante la API de autenticación. */
+    /** Mutación que registra una cuenta real mediante la API. */
     const mutation = useMutation({ mutationFn: registerRequest, retry: false });
+    /** Registro de campos y reglas de validación. */
+    const { register, handleSubmit, formState: { errors } } = useForm<RegisterInput>();
 
     /**
-     * Comprueba los campos y registra el usuario en la API.
-     * @param event Evento de envío del formulario.
+     * Envía los datos de registro validados al servidor.
+     * @param input Datos de la nueva cuenta.
      * @returns No devuelve ningún valor.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (mutation.isPending) return;
-        mutation.reset();
-        setError('');
-        if (username.trim().length < 3) {
-            setError('El usuario debe tener al menos 3 caracteres.');
-            return;
-        }
-        if (!PASSWORD_REGEX.test(password)) {
-            setError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.');
-            return;
-        }
-        mutation.mutate({ username: username.trim(), email: email.trim(), password });
+    const submit = (input: RegisterInput) => {
+        if (mutation.isPending || mutation.isSuccess) return;
+        mutation.mutate({ username: input.username.trim(), email: input.email.trim(), password: input.password });
     };
 
     if (mutation.isSuccess) return (
@@ -63,17 +46,28 @@ export default function RegisterPage({ onRegistered }: RegisterPageProps) {
         <>
             <h1>Registrarse</h1>
             <p>Crea una cuenta en Palcole.</p>
-            {(error || mutation.isError) && <div className="status-error" role="alert">{error || mutation.error?.message}</div>}
-            <form onSubmit={handleSubmit} className="entity-form">
+            {mutation.isError && <div className="status-error" role="alert">{mutation.error.message}</div>}
+            <form onSubmit={handleSubmit(submit)} className="entity-form" noValidate>
                 <label htmlFor="register-username">Nombre de usuario:</label>
-                <input id="register-username" name="username" autoComplete="username" value={username}
-                    onChange={event => setUsername(event.target.value)} required />
+                <input id="register-username" autoComplete="username" maxLength={100} aria-invalid={Boolean(errors.username)}
+                    {...register('username', { required: 'Introduce un usuario.', maxLength: { value: 100, message: 'Máximo 100 caracteres.' },
+                        /**
+                         * Comprueba la longitud del nombre de usuario una vez normalizado.
+                         * @param value Valor que se desea validar.
+                         * @returns true si es válido o un mensaje de error.
+                         */
+                        validate: value => value.trim().length >= 3 || 'El usuario debe tener al menos 3 caracteres.' })} />
+                {errors.username && <span className="status-error" role="alert">{errors.username.message}</span>}
                 <label htmlFor="register-email">Correo electrónico:</label>
-                <input id="register-email" name="email" type="email" autoComplete="email" value={email}
-                    onChange={event => setEmail(event.target.value)} required />
+                <input id="register-email" type="email" autoComplete="email" maxLength={150} aria-invalid={Boolean(errors.email)}
+                    {...register('email', { required: 'Introduce un correo.', maxLength: { value: 150, message: 'Máximo 150 caracteres.' },
+                        pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Introduce un correo electrónico válido.' } })} />
+                {errors.email && <span className="status-error" role="alert">{errors.email.message}</span>}
                 <label htmlFor="register-password">Contraseña:</label>
-                <input id="register-password" name="password" type="password" autoComplete="new-password" value={password}
-                    onChange={event => setPassword(event.target.value)} required />
+                <input id="register-password" type="password" autoComplete="new-password" maxLength={255} aria-invalid={Boolean(errors.password)}
+                    {...register('password', { required: 'Introduce una contraseña.', maxLength: { value: 255, message: 'Máximo 255 caracteres.' },
+                        pattern: { value: PASSWORD_REGEX, message: 'Usa al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.' } })} />
+                {errors.password && <span className="status-error" role="alert">{errors.password.message}</span>}
                 <small>Al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.</small>
                 <button type="submit" className="btn-submit" disabled={mutation.isPending}>
                     {mutation.isPending ? 'Registrando...' : 'Registrarme'}

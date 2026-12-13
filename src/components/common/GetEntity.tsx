@@ -9,6 +9,7 @@ import {
 
 import { apiRequest } from '../../client/apiRequest';
 import { MOCK_MODE } from '../../client/mockMode';
+import useScrollReveal from '../../hooks/useScrollReveal';
 
 /** Propiedades de una tarjeta de entidad. */
 interface GetEntityProps {
@@ -54,8 +55,11 @@ interface GetEntityProps {
  * Representa una entidad mediante una tarjeta reutilizable.
  * Permite consultar el detalle, editar y eliminar registros.
  *
+ * Incorpora una animación de aparición mediante GSAP
+ * cuando la tarjeta entra en la zona visible.
+ *
  * @param props Datos y acciones de la entidad.
- * @returns Tarjeta de administración.
+ * @returns Tarjeta de administración animada.
  */
 export default function GetEntity({
 
@@ -74,7 +78,11 @@ export default function GetEntity({
 
 }: GetEntityProps) {
 
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
+
+    /** Referencia utilizada para animar la tarjeta. */
+    const cardRef = useScrollReveal();
 
     /** Impide la edición y el borrado de registros simulados. */
     const readOnly = MOCK_MODE || isMock;
@@ -151,7 +159,10 @@ export default function GetEntity({
     };
 
     return (
-        <article className="entity-card">
+        <article
+            ref={cardRef}
+            className="entity-card"
+        >
 
             <div className="card-header">
 

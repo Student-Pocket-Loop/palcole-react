@@ -1,4 +1,6 @@
-import type { FormEvent } from 'react';
+import { FormInput } from '../../components/common/FormFields';
+import ValidatedForm from '../../components/common/ValidatedForm';
+import { MOCK_MODE } from '../../client/mockMode';
 import { useState } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,32 +15,60 @@ import MockNotice from '../../components/common/MockNotice';
  * @returns Formulario de actualización de imagen.
  */
 export default function UpdateAcademicItemImagePage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { itemId, imageId } = useParams<{ itemId: string; imageId: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
-    const mockOnly = searchParams.get('mock') === '1';
+    /** Mantiene el origen simulado al consultar los datos y evita confundir identificadores reales y mock. */
+    const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
+    /** Mensaje de validación local antes de iniciar la mutación. */
     const [validationError, setValidationError] = useState('');
+    /** Identificador numérico del artículo al que pertenece la imagen. */
     const article = Number(itemId);
+    /** Identificador numérico de la imagen que se desea reemplazar. */
     const identifier = Number(imageId);
+    /** Indica si todos los identificadores necesarios son enteros positivos válidos. */
     const validIds = Number.isSafeInteger(article) && article > 0 && Number.isSafeInteger(identifier) && identifier > 0;
     /** Endpoint real utilizado para consultar y actualizar el registro. */
     const endpoint = `/academic-items/${itemId}/images/${imageId}`;
     /** Consulta del registro que proporciona los valores iniciales del formulario. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['academic-item-images', article, identifier, mockOnly ? 'mock' : 'detail'],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<AcademicItemImage>(endpoint, imagesMock,
             entity => entity.itemId === article && entity.imageId === identifier, mockOnly),
         enabled: validIds,
         retry: false
     });
+    /** Registro de imagen del artículo recuperado por la consulta. */
     const image = result?.data;
     /** Identifica si el registro recuperado pertenece al respaldo simulado. */
-    const isMock = result?.source === 'mock';
+    const isMock = mockOnly || result?.source === 'mock';
+    /** Ruta del detalle del registro que se está editando. */
     const detailPath = `/academic-item-images/${itemId}/${imageId}`;
     /** Mutación que envía únicamente los campos editables y actualiza la caché. */
     const mutation = useMutation<AcademicItemImage, Error, File>({
-        mutationFn: file => replaceAcademicItemImage(article, identifier, file),
+        /**
+         * Valida las condiciones de escritura y envía los datos admitidos al backend.
+         * @param file Datos de entrada de la operación.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
+        mutationFn: file => {
+            if (isMock || isFetching || !validIds || !image) throw new Error('No se puede editar esta imagen.');
+            return replaceAcademicItemImage(article, identifier, file);
+        },
+        retry: false,
+        /**
+         * Actualiza las consultas afectadas y, cuando corresponde, navega al registro guardado o al listado.
+         * @returns Promesa que finaliza tras actualizar la caché.
+         */
         onSuccess: async () => {
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ['academic-item-images', article] }),
@@ -50,14 +80,13 @@ export default function UpdateAcademicItemImagePage() {
 
     /**
      * Valida el archivo y solicita el reemplazo mediante PUT real.
-     * @param event Evento de envío del formulario.
+     * @param formData Datos validados por React Hook Form.
      * @returns No devuelve ningún valor.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const submitValid = (formData: FormData) => {
         if (!image || isMock || isFetching || mutation.isPending) return;
         setValidationError('');
-        const formData = new FormData(event.currentTarget);
+        /** Archivo seleccionado para reemplazar la imagen. */
         const file = formData.get('image');
         try {
             if (!(file instanceof File)) throw new Error('Selecciona una imagen.');
@@ -93,13 +122,16 @@ export default function UpdateAcademicItemImagePage() {
             <p>Selecciona una nueva imagen JPEG, PNG o WebP de hasta 10 MB.</p>
             {validationError && <div className="status-error" role="alert">{validationError}</div>}
             {mutation.isError && <div className="status-error" role="alert">{mutation.error.message}</div>}
-            <form onSubmit={handleSubmit} className="entity-form">
+            <ValidatedForm onValid={submitValid} disabled={isFetching || mutation.isPending}>
                 <label htmlFor="image">Nueva imagen:</label>
-                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required />
+                <FormInput type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required rules={{ validate: value => {
+                    try { validateImageFiles(Array.from(value as FileList), 1); return true; }
+                    catch (error) { return error instanceof Error ? error.message : 'Archivo no válido.'; }
+                } }} />
                 <button type="submit" className="btn-submit" disabled={isFetching || mutation.isPending}>
                     {mutation.isPending ? 'Guardando...' : 'Reemplazar imagen'}
                 </button>
-            </form>
+            </ValidatedForm>
             <Link to={detailPath} className="form-back-link">← Cancelar y volver</Link>
         </section>
     );

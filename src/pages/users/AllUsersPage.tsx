@@ -10,6 +10,7 @@ import usersMock from '../../data/users.json';
  */
 export default function AllUsersPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<User>(
         '/users/',
         usersMock as User[]

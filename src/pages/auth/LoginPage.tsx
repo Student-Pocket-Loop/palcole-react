@@ -1,35 +1,30 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
+import type { LoginInput } from '../../types/Auth';
 import { useAuth } from '../../hooks/useAuth';
 
 /**
- * Formulario de inicio de sesión, adaptado del ejemplo del profesor.
+ * Formulario de inicio de sesión con React Hook Form.
  * @returns Formulario y posibles errores de autenticación.
  */
 export default function LoginPage() {
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const { login, isLoggingIn, sessionError } = useAuth();
-    /** Nombre de usuario introducido en el formulario de acceso. */
-    const [username, setUsername] = useState('');
-    /** Contraseña introducida en memoria durante el login; no se guarda en localStorage. */
-    const [password, setPassword] = useState('');
-    /** Mensaje de error local del formulario. */
+    /** Mensaje de error devuelto por el Context. */
     const [error, setError] = useState('');
+    /** Registra y valida las credenciales antes del login. */
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginInput>();
 
     /**
-     * Valida las credenciales y solicita el inicio de sesión al Context.
-     * @param event Evento de envío del formulario.
-     * @returns Promesa que finaliza cuando termina la solicitud.
+     * Envía credenciales válidas al Context de autenticación.
+     * @param input Credenciales validadas.
+     * @returns Promesa de la solicitud de acceso.
      */
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setError('');
-        if (!username.trim() || !password) {
-            setError('Rellena el usuario y la contraseña.');
-            return;
-        }
+    const submit = async (input: LoginInput) => {
         if (isLoggingIn) return;
+        setError('');
         try {
-            await login({ username: username.trim(), password });
+            await login({ username: input.username.trim(), password: input.password });
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Error al iniciar sesión.');
         }
@@ -40,14 +35,16 @@ export default function LoginPage() {
             <h1>Iniciar sesión</h1>
             <p>Accede al panel con una cuenta de administrador.</p>
             {(error || sessionError) && <div className="status-error" role="alert">{error || sessionError}</div>}
-            <form onSubmit={handleSubmit} className="entity-form">
+            <form onSubmit={handleSubmit(submit)} className="entity-form" noValidate>
                 <label htmlFor="login-username">Nombre de usuario:</label>
-                <input id="login-username" name="username" autoComplete="username" value={username}
-                    onChange={event => setUsername(event.target.value)} required />
+                <input id="login-username" autoComplete="username" aria-invalid={Boolean(errors.username)}
+                    {...register('username', { required: 'Introduce tu usuario.', validate: value => !!value.trim() || 'Introduce tu usuario.' })} />
+                {errors.username && <span className="status-error" role="alert">{errors.username.message}</span>}
                 <label htmlFor="login-password">Contraseña:</label>
-                <input id="login-password" name="password" type="password" autoComplete="current-password"
-                    value={password} onChange={event => setPassword(event.target.value)} required />
-                <button type="submit" className="btn-submit" disabled={isLoggingIn}>
+                <input id="login-password" type="password" autoComplete="current-password" aria-invalid={Boolean(errors.password)}
+                    {...register('password', { required: 'Introduce tu contraseña.' })} />
+                {errors.password && <span className="status-error" role="alert">{errors.password.message}</span>}
+                <button type="submit" className="btn-submit" disabled={isLoggingIn || isSubmitting}>
                     {isLoggingIn ? 'Entrando...' : 'Iniciar sesión'}
                 </button>
             </form>

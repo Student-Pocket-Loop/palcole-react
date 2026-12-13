@@ -29,6 +29,7 @@ export function MarketplaceTransactionCard({
             title="Transacción"
             badge={`#${transaction.transactionId}`}
             detailPath={`/marketplace-transactions/${transaction.transactionId}`}
+            editPath={transaction.status === 'RESERVADO' ? `/marketplace-transactions/edit/${transaction.transactionId}` : undefined}
             isMock={isMock}
             canDelete={transaction.status === 'RESERVADO'}
             deleteLabel="Cancelar reserva"

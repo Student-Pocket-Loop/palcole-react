@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { Conversation } from '../../types/Conversation';
 import type { ConversationInput } from '../../types/ConversationInput';
 import { saveEntity } from '../../client/entityApi';
@@ -27,10 +28,10 @@ export default function ConversationForm() {
             queryKeys={[['conversations']]}
         >
             <label htmlFor="itemId">Artículo ID:</label>
-            <input type="number" id="itemId" name="itemId" min={1} required />
+            <FormInput type="number" id="itemId" name="itemId" min={1} required />
 
             <label htmlFor="buyerId">Comprador ID:</label>
-            <input type="number" id="buyerId" name="buyerId" min={1} required />
+            <FormInput type="number" id="buyerId" name="buyerId" min={1} required />
         </CrearEntidad>
     );
 }

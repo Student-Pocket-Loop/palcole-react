@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { MarketplaceTransaction } from '../../types/MarketplaceTransaction';
 import type { MarketplaceTransactionInput } from '../../types/MarketplaceTransactionInput';
 import { saveEntity } from '../../client/entityApi';
@@ -32,9 +33,9 @@ export default function MarketplaceTransactionForm() {
                 successMessage={result => `Reserva creada correctamente. ID: ${result.transactionId}`}
             >
                 <label htmlFor="itemId">ID del artículo:</label>
-                <input type="number" id="itemId" name="itemId" min="1" step="1" required />
+                <FormInput type="number" id="itemId" name="itemId" min="1" step="1" required />
                 <label htmlFor="buyerId">ID del comprador:</label>
-                <input type="number" id="buyerId" name="buyerId" min="1" step="1" required />
+                <FormInput type="number" id="buyerId" name="buyerId" min="1" step="1" required />
             </CrearEntidad>
         </>
     );

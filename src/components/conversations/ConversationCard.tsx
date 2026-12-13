@@ -27,6 +27,7 @@ export function ConversationCard({
             title="Conversación"
             badge={`#${conversation.conversationId}`}
             detailPath={`/conversations/${conversation.conversationId}`}
+            editPath={`/conversations/edit/${conversation.conversationId}`}
             isMock={isMock}
         >
 

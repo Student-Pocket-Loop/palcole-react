@@ -1,3 +1,4 @@
+import { FormInput, FormSelect } from '../common/FormFields';
 import { useQuery } from '@tanstack/react-query';
 import type { User } from '../../types/User';
 import type { UserInput } from '../../types/UserInput';
@@ -40,30 +41,38 @@ export default function UserForm({ user }: UserFormProps) {
      * @returns DTO compatible con la operación solicitada.
      */
     const readInput = (formData: FormData): UserInput | UserUpdateInput => {
+        /** Nombre de usuario normalizado antes de enviar el formulario. */
         const username = String(formData.get('username') ?? '').trim();
+        /** Correo electrónico normalizado antes de enviar el formulario. */
         const email = String(formData.get('email') ?? '').trim();
+        /** Contraseña introducida, conservando su contenido original. */
         const password = String(formData.get('password') ?? '');
+        /** Identificador del rol seleccionado para la cuenta. */
         const rolesRoleId = Number(formData.get('rolesRoleId'));
+        /** Centro educativo indicado en el formulario. */
+        const educationalCenter = String(formData.get('educationalCenter') ?? '').trim();
 
         if (!username || !email) throw new Error('El usuario y el correo son obligatorios.');
-        if (!Number.isInteger(rolesRoleId) || !roles.some(role => role.roleId === rolesRoleId)) {
+        if (!Number.isSafeInteger(rolesRoleId) || rolesRoleId <= 0 || !roles.some(role => role.roleId === rolesRoleId)) {
             throw new Error('Selecciona un rol válido.');
         }
         if (!isEditing && !password.trim()) throw new Error('La contraseña es obligatoria.');
         if (password && !password.trim()) throw new Error('La contraseña no puede contener solo espacios.');
 
+        if (educationalCenter.length > 150) throw new Error('El centro educativo no puede superar los 150 caracteres.');
         if (isEditing) {
+            if (!educationalCenter) throw new Error('El centro educativo es obligatorio al editar un usuario.');
             return {
                 username,
                 email,
                 rolesRoleId,
-                educationalCenter: String(formData.get('educationalCenter') ?? '').trim() || null,
+                educationalCenter,
                 isEnabled: formData.get('isEnabled') === 'on',
                 isLocked: formData.get('isLocked') === 'on',
                 ...(password ? { password } : {})
             };
         }
-        return { username, email, password, rolesRoleId };
+        return { username, email, password, rolesRoleId, ...(educationalCenter ? { educationalCenter } : {}) };
     };
 
     if (MOCK_MODE) {
@@ -99,37 +108,39 @@ export default function UserForm({ user }: UserFormProps) {
             successMessage={() => isEditing ? 'Usuario actualizado correctamente.' : 'Usuario insertado correctamente.'}
         >
             <label htmlFor="username">Nombre de usuario:</label>
-            <input type="text" id="username" name="username" defaultValue={user?.username}
+            <FormInput type="text" id="username" name="username" defaultValue={user?.username}
                 maxLength={100} autoComplete="username" required />
 
             <label htmlFor="email">Email:</label>
-            <input type="email" id="email" name="email" defaultValue={user?.email}
+            <FormInput type="email" id="email" name="email" defaultValue={user?.email}
                 maxLength={150} autoComplete="email" required />
 
             <label htmlFor="rolesRoleId">Rol:</label>
-            <select id="rolesRoleId" name="rolesRoleId" defaultValue={defaultRoleId} required>
+            <FormSelect id="rolesRoleId" name="rolesRoleId" defaultValue={defaultRoleId} required>
                 <option value="" disabled>Selecciona un rol</option>
                 {roles.map(role => <option key={role.roleId} value={role.roleId}>{role.name}</option>)}
-            </select>
+            </FormSelect>
+
+            <label htmlFor="educationalCenter">Centro educativo{isEditing ? ':' : ' (opcional):'}</label>
+            <FormInput type="text" id="educationalCenter" name="educationalCenter"
+                defaultValue={user?.educationalCenter ?? ''} maxLength={150} required={isEditing} />
+            {!isEditing && <small>Si lo dejas vacío, se utilizará el centro educativo predeterminado del servidor.</small>}
 
             {isEditing && (
                 <>
-                    <label htmlFor="educationalCenter">Centro educativo:</label>
-                    <input type="text" id="educationalCenter" name="educationalCenter"
-                        defaultValue={user?.educationalCenter ?? ''} />
                     <label htmlFor="isEnabled">
-                        <input type="checkbox" id="isEnabled" name="isEnabled" defaultChecked={user?.isEnabled} />
+                        <FormInput type="checkbox" id="isEnabled" name="isEnabled" defaultChecked={user?.isEnabled} />
                         {' '}Cuenta habilitada
                     </label>
                     <label htmlFor="isLocked">
-                        <input type="checkbox" id="isLocked" name="isLocked" defaultChecked={user?.isLocked} />
+                        <FormInput type="checkbox" id="isLocked" name="isLocked" defaultChecked={user?.isLocked} />
                         {' '}Cuenta bloqueada
                     </label>
                 </>
             )}
 
             <label htmlFor="password">{isEditing ? 'Nueva contraseña (opcional):' : 'Contraseña:'}</label>
-            <input type="password" id="password" name="password" maxLength={255}
+            <FormInput type="password" id="password" name="password" maxLength={255}
                 autoComplete="new-password" required={!isEditing} />
             {isEditing && <small>Déjala vacía para conservar la contraseña actual.</small>}
         </CrearEntidad>

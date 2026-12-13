@@ -1,3 +1,4 @@
+import { FormInput, FormSelect, FormTextarea } from '../common/FormFields';
 import { useSearchParams } from 'react-router-dom';
 import type { Review } from '../../types/Review';
 import type { ReviewInput } from '../../types/ReviewInput';
@@ -10,7 +11,9 @@ import CrearEntidad from '../common/CrearEntidad';
  * @returns DTO de creación de valoración.
  */
 function readInput(formData: FormData): ReviewInput {
+    /** Comentario de la valoración sin espacios exteriores. */
     const comment = String(formData.get('comment') ?? '').trim();
+    /** Puntuación numérica seleccionada para la valoración. */
     const rating = Number(formData.get('rating'));
     if (!comment) throw new Error('El comentario no puede estar vacío.');
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -28,6 +31,7 @@ function readInput(formData: FormData): ReviewInput {
  * @returns Formulario de valoración.
  */
 export default function ReviewForm() {
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
     /** Identificador opcional recibido desde el detalle de una transacción completada. */
     const transactionId = Number(searchParams.get('transactionId'));
@@ -42,18 +46,18 @@ export default function ReviewForm() {
                 successMessage={result => `Valoración creada correctamente. ID: ${result.reviewId}`}
             >
                 <label htmlFor="transactionId">ID de la transacción completada:</label>
-                <input type="number" id="transactionId" name="transactionId" min="1" step="1"
+                <FormInput type="number" id="transactionId" name="transactionId" min="1" step="1"
                     defaultValue={Number.isSafeInteger(transactionId) && transactionId > 0 ? transactionId : undefined} required />
                 <label htmlFor="rating">Puntuación:</label>
-                <select id="rating" name="rating" defaultValue="5" required>
+                <FormSelect id="rating" name="rating" defaultValue="5" required>
                     <option value="1">1 estrella</option>
                     <option value="2">2 estrellas</option>
                     <option value="3">3 estrellas</option>
                     <option value="4">4 estrellas</option>
                     <option value="5">5 estrellas</option>
-                </select>
+                </FormSelect>
                 <label htmlFor="comment">Comentario:</label>
-                <textarea id="comment" name="comment" rows={5} maxLength={2000} required />
+                <FormTextarea id="comment" name="comment" rows={5} maxLength={2000} required />
             </CrearEntidad>
         </>
     );

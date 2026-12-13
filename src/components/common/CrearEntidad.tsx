@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import ValidatedForm from './ValidatedForm';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MOCK_MODE } from '../../client/mockMode';
 
@@ -73,18 +74,18 @@ export default function CrearEntidad<TInput, TResult>({
 
     /**
      * Recoge y valida los campos, y ejecuta una única mutación.
-     * @param event Evento de envío del formulario.
+     * @param formData Datos validados por React Hook Form.
      * @returns No devuelve ningún valor.
      */
-    const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
-        event.preventDefault();
+    const submitValid = (formData: FormData): void => {
         if (MOCK_MODE || disabled || mutation.isPending || mutation.isSuccess) return;
 
         setValidationError('');
         mutation.reset();
 
         try {
-            const input = readInput(new FormData(event.currentTarget));
+            /** Datos de entrada del DTO construidos por el conversor del formulario. */
+            const input = readInput(formData);
             mutation.mutate(input);
         } catch (error) {
             setValidationError(error instanceof Error ? error.message : 'Datos no válidos.');
@@ -124,13 +125,13 @@ export default function CrearEntidad<TInput, TResult>({
             {mutation.isError && (
                 <div className="status-error" role="alert">{mutation.error.message}</div>
             )}
-            <form onSubmit={handleSubmit} className="entity-form">
+            <ValidatedForm onValid={submitValid} disabled={disabled || mutation.isPending}>
                 {children}
                 <button type="submit" className="btn-submit"
                     disabled={disabled || mutation.isPending}>
                     {mutation.isPending ? pendingLabel : submitLabel}
                 </button>
-            </form>
+            </ValidatedForm>
         </>
     );
 }

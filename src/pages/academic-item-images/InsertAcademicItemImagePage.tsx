@@ -9,17 +9,28 @@ import MockNotice from '../../components/common/MockNotice';
  * @returns Página de creación de imágenes.
  */
 export default function InsertAcademicItemImagePage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { itemId } = useParams<{ itemId: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
+    /** Mantiene el origen simulado al consultar los datos y evita confundir identificadores reales y mock. */
     const mockOnly = searchParams.get('mock') === '1';
+    /** Identificador numérico extraído de los parámetros o del formulario. */
     const id = Number(itemId);
+    /** Indica si el identificador es un entero positivo válido. */
     const validId = Number.isSafeInteger(id) && id > 0;
+    /** Datos, estado de carga y errores de la consulta gestionada por React Query. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ['academic-item-images', id, mockOnly ? 'mock' : 'list'],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getAcademicItemImages(id, mockOnly),
         enabled: validId,
         retry: false
     });
+    /** Indica si el registro o consulta pertenece al modo simulado de solo lectura. */
     const isMock = result?.source === 'mock';
     return (
         <section className="form-page">

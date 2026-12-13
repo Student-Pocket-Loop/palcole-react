@@ -26,6 +26,7 @@ export async function getAcademicItemImages(
     if (mockOnly) return { data: mocks, source: 'mock' };
 
     return mockFallback(async () => {
+        /** Imágenes recuperadas del artículo; la lista está vacía mientras no hay datos. */
         const images = await apiRequest<AcademicItemImage[]>(`/academic-items/${itemId}/images`);
         if (!Array.isArray(images)) {
             throw new Error('La API no ha devuelto un listado de imágenes válido');
@@ -62,6 +63,7 @@ export function validateImageFiles(files: File[], maxFiles: number): void {
  * @returns Imágenes creadas por el servidor.
  */
 export function uploadAcademicItemImages(itemId: number, files: File[]): Promise<AcademicItemImage[]> {
+    /** Cuerpo multipart que contiene los archivos de imagen seleccionados. */
     const body = new FormData();
     files.forEach(file => body.append('images', file));
     return apiRequest<AcademicItemImage[]>(`/academic-items/${itemId}/images`, { method: 'POST', body });
@@ -75,6 +77,7 @@ export function uploadAcademicItemImages(itemId: number, files: File[]): Promise
  * @returns Imagen actualizada por el servidor.
  */
 export function replaceAcademicItemImage(itemId: number, imageId: number, file: File): Promise<AcademicItemImage> {
+    /** Cuerpo multipart que contiene los archivos de imagen seleccionados. */
     const body = new FormData();
     body.append('image', file);
     return apiRequest<AcademicItemImage>(`/academic-items/${itemId}/images/${imageId}`, { method: 'PUT', body });

@@ -14,11 +14,15 @@ import { useAuth } from '../../hooks/useAuth';
  * @returns Tarjeta de detalle y acciones de cancelación o entrega.
  */
 export default function MarketplaceTransactionDetailPage() {
+    /** Parámetros de ruta que identifican el registro solicitado. */
     const { id } = useParams<{ id: string }>();
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams] = useSearchParams();
     /** Conserva el origen simulado al navegar, sin confundir identificadores locales y reales. */
     const mockOnly = MOCK_MODE || searchParams.get('mock') === '1';
+    /** Función de navegación de React Router para volver al detalle o al listado. */
     const navigate = useNavigate();
+    /** Cliente compartido de React Query para actualizar o limpiar las consultas afectadas. */
     const queryClient = useQueryClient();
     /** Ruta del recurso consultado en la API de Spring Boot. */
     const endpoint = `/marketplace-transactions/${id}`;
@@ -29,15 +33,22 @@ export default function MarketplaceTransactionDetailPage() {
     /** Consulta del detalle con sus estados de carga, error y actualización. */
     const { data: result, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: mockOnly ? ['marketplace-transactions', id, 'mock'] : ['marketplace-transactions', id],
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getEntity<MarketplaceTransaction>(endpoint, transactionsMock as MarketplaceTransaction[],
             entity => entity.transactionId === Number(id), mockOnly),
         enabled: validIds,
         retry: false
     });
+    /** Registro de transacción recuperado por la consulta. */
     const transaction = result?.data;
     /** Identifica los registros de solo lectura recuperados de los JSON. */
     const isMock = mockOnly || result?.source === 'mock';
+    /** Indica si la transacción permanece en estado RESERVADO y admite las operaciones correspondientes. */
     const isReserved = transaction?.status === 'RESERVADO';
+    /** Estado y acciones de autenticación necesarios para esta pantalla. */
     const { user } = useAuth();
     /** Comprueba si la cuenta autenticada es la vendedora de la transacción. */
     const canComplete = Boolean(user) && user?.userId === transaction?.sellerId;
@@ -56,12 +67,20 @@ export default function MarketplaceTransactionDetailPage() {
     };
     /** Cancela una reserva real mediante DELETE, conservando el historial. */
     const cancelMutation = useMutation<void, Error>({
+        /**
+         * Solicita la cancelación de la reserva al servidor.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: () => apiRequest<void>(endpoint, { method: 'DELETE' }),
         retry: false,
         onSuccess: invalidate
     });
     /** Confirma la entrega mediante la operación POST de finalización. */
     const completeMutation = useMutation<MarketplaceTransaction, Error>({
+        /**
+         * Solicita al backend confirmar la entrega de la reserva.
+         * @returns Promesa con el resultado de la operación o su error.
+         */
         mutationFn: () => apiRequest<MarketplaceTransaction>(`${endpoint}/complete`, { method: 'POST' }),
         retry: false,
         onSuccess: invalidate
@@ -105,6 +124,9 @@ export default function MarketplaceTransactionDetailPage() {
             {isReserved && !isMock && !canComplete && <p>Solo el vendedor autenticado puede confirmar la entrega.</p>}
             <div className="detail-actions">
                 <Link to={listPath} className="btn-back">← Volver</Link>
+                {isReserved && !busy && !transitionDone && (
+                    <Link to={`/marketplace-transactions/edit/${transaction.transactionId}`} className="btn-edit">Editar</Link>
+                )}
                 {isReserved && !isMock && canComplete && (
                     <button type="button" className="btn-edit" disabled={busy || transitionDone} onClick={() => {
                         if (!busy && !transitionDone && canComplete && confirm('¿Confirmar la entrega del artículo?')) completeMutation.mutate();

@@ -10,6 +10,7 @@ import transactionsMock from '../../data/marketplace-transactions.json';
  */
 export default function AllMarketplaceTransactionsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<MarketplaceTransaction>(
         '/marketplace-transactions/',
         transactionsMock as MarketplaceTransaction[]

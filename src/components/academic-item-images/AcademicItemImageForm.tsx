@@ -1,3 +1,4 @@
+import { FormInput } from '../common/FormFields';
 import type { AcademicItemImage } from '../../types/AcademicItemImage';
 import { MAX_IMAGES_PER_ITEM, uploadAcademicItemImages, validateImageFiles } from '../../client/academicItemImageApi';
 import CrearEntidad from '../common/CrearEntidad';
@@ -27,6 +28,7 @@ export default function AcademicItemImageForm({ itemId, existingCount, isFetchin
      * @returns Archivos válidos que se subirán.
      */
     const readInput = (formData: FormData): File[] => {
+        /** Archivos de imagen seleccionados para la subida. */
         const files = formData.getAll('images').filter((file): file is File => file instanceof File);
         validateImageFiles(files, remaining);
         return files;
@@ -47,8 +49,12 @@ export default function AcademicItemImageForm({ itemId, existingCount, isFetchin
                 disabled={isFetching || remaining === 0}
             >
                 <label htmlFor="images">Seleccionar imágenes:</label>
-                <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp"
-                    multiple required disabled={remaining === 0 || isFetching} />
+                <FormInput type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp"
+                    multiple required disabled={remaining === 0 || isFetching}
+                    rules={{ validate: value => {
+                        try { validateImageFiles(Array.from(value as FileList), remaining); return true; }
+                        catch (error) { return error instanceof Error ? error.message : 'Archivos no válidos.'; }
+                    } }} />
             </CrearEntidad>
         </>
     );

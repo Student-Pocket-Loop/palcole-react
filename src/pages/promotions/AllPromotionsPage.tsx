@@ -10,6 +10,7 @@ import promotionsMock from '../../data/promotions.json';
  */
 export default function AllPromotionsPage() {
 
+    /** Estado del listado, registros de la página y acciones de navegación obtenidos mediante usePagination. */
     const pagination = usePagination<Promotion>(
         '/promotions/',
         promotionsMock as Promotion[]

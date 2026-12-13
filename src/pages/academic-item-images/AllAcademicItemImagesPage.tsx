@@ -26,29 +26,38 @@ import usePagination from '../../hooks/usePagination';
  */
 export default function AllAcademicItemImagesPage() {
 
+    /** Parámetros de búsqueda de la URL utilizados para conservar la selección o el origen de los datos. */
     const [searchParams, setSearchParams] = useSearchParams();
 
+    /** Estado paginado de los artículos disponibles para seleccionar sus imágenes. */
     const articlesPagination = usePagination<AcademicItem>(
         '/academic-items/',
         academicItemsMock as AcademicItem[]
     );
 
+    /** Artículos de la página actual del selector. */
     const articles = articlesPagination.data;
+    /** Indica si los artículos del selector proceden de los JSON de respaldo. */
     const articlesAreMock = articlesPagination.isMock;
 
+    /** Identificador del artículo indicado en la URL, o null si todavía no se ha seleccionado. */
     const selected = searchParams.get('itemId');
 
+    /** Identificador numérico del artículo seleccionado o del primero disponible. */
     const itemId = selected === null
         ? (articles[0]?.itemId ?? 0)
         : Number(selected);
 
+    /** Indica si el identificador de artículo permite realizar la consulta. */
     const validItem =
         Number.isSafeInteger(itemId) && itemId > 0;
 
+    /** Mantiene el origen simulado al consultar los datos y evita confundir identificadores reales y mock. */
     const mockOnly =
         searchParams.get('mock') === '1' ||
         (selected === null && articlesAreMock);
 
+    /** Consulta de imágenes del artículo seleccionado, separando las claves reales y simuladas. */
     const imagesQuery = useQuery({
         queryKey: [
             'academic-item-images',
@@ -56,6 +65,10 @@ export default function AllAcademicItemImagesPage() {
             mockOnly ? 'mock' : 'list'
         ],
 
+        /**
+         * Recupera los datos de esta consulta mediante el cliente de API.
+         * @returns Promesa con los datos solicitados o el error de la consulta.
+         */
         queryFn: () => getAcademicItemImages(
             itemId,
             mockOnly
@@ -65,8 +78,10 @@ export default function AllAcademicItemImagesPage() {
         retry: false
     });
 
+    /** Imágenes recuperadas del artículo; la lista está vacía mientras no hay datos. */
     const images = imagesQuery.data?.data ?? [];
 
+    /** Indica si el registro o consulta pertenece al modo simulado de solo lectura. */
     const isMock =
         imagesQuery.data?.source === 'mock';
 
@@ -74,6 +89,7 @@ export default function AllAcademicItemImagesPage() {
      * Consulta las imágenes de un artículo introducido por ID.
      *
      * @param event Evento de envío del formulario.
+     * @returns No devuelve ningún valor.
      */
     const handleSearch = (
         event: FormEvent<HTMLFormElement>
@@ -81,7 +97,9 @@ export default function AllAcademicItemImagesPage() {
 
         event.preventDefault();
 
+        /** Campos del formulario recopilados para su lectura o conversión a DTO. */
         const formData = new FormData(event.currentTarget);
+        /** Identificador numérico extraído de los parámetros o del formulario. */
         const id = Number(formData.get('itemId'));
 
         if (Number.isSafeInteger(id) && id > 0) {
@@ -94,6 +112,7 @@ export default function AllAcademicItemImagesPage() {
     /**
      * Reintenta la conexión con el backend, evitando confundir
      * los identificadores simulados con los reales.
+     * @returns No devuelve ningún valor.
      */
     const handleRetry = (): void => {
 

@@ -9,6 +9,7 @@ import {
 } from './authTokens';
 
 import { MOCK_MODE } from './mockMode';
+import { getHttpErrorMessage } from './responseValidation';
 
 /** URL base del backend de Palcole. */
 const API_URL = import.meta.env.VITE_PALCOLE_BACKEND;
@@ -53,6 +54,7 @@ async function request<T>(
         throw new Error('URL del backend no configurada');
     }
 
+    /** Cabeceras HTTP de la petición, incluida la autorización cuando corresponde. */
     const headers = new Headers(options.headers);
 
     headers.set('Accept', 'application/json');
@@ -70,6 +72,7 @@ async function request<T>(
         headers.delete('Authorization');
     }
 
+    /** Respuesta HTTP recibida del servidor. */
     let response: Response;
 
     try {
@@ -96,18 +99,12 @@ async function request<T>(
 
     if (!response.ok) {
 
-        const errorData = await response.json()
-            .catch(() => null);
-
-        const validationErrors = errorData?.errors
-            ? Object.values(errorData.errors).join(', ')
-            : '';
+        // Algunos errores del servidor no incluyen un cuerpo JSON.
+        /** Cuerpo del error HTTP, o null si el servidor no devuelve JSON válido. */
+        const errorData: unknown = await response.json().catch(() => null);
 
         throw new ApiError(
-            validationErrors ||
-            errorData?.detail ||
-            errorData?.message ||
-            `Error HTTP ${response.status}`,
+            getHttpErrorMessage(errorData, response.status),
             response.status
         );
     }
@@ -116,11 +113,23 @@ async function request<T>(
         return undefined as T;
     }
 
+    /** Cuerpo textual de la respuesta HTTP antes de interpretar el JSON. */
     const content = await response.text();
 
-    return (
-        content ? JSON.parse(content) : undefined
-    ) as T;
+    // Se conserva la respuesta vacía para los endpoints que no devuelven datos.
+    if (!content.trim()) return undefined as T;
+
+    try {
+        return JSON.parse(content) as T;
+    } catch {
+        // Un HTTP 2xx con JSON incorrecto no equivale a una caída del servidor.
+        // No se activa el respaldo mock ni se reintenta una escritura.
+        /** Método HTTP normalizado para distinguir consultas de escrituras. */
+        const method = (options.method ?? 'GET').toUpperCase();
+        throw new Error(method === 'GET'
+            ? 'El backend ha devuelto una respuesta JSON no válida.'
+            : 'Respuesta incorrecta del servidor. Comprueba los datos antes de repetir la operación.');
+    }
 }
 
 /** Renovación compartida entre peticiones concurrentes. */
@@ -137,6 +146,7 @@ let refreshingToken: string | null = null;
  */
 function refreshAccessToken(): Promise<string> {
 
+    /** Token de renovación de la sesión actual. */
     const refreshToken = getRefreshToken();
 
     if (!refreshToken) {
@@ -160,6 +170,7 @@ function refreshAccessToken(): Promise<string> {
 
     refreshingToken = refreshToken;
 
+    /** Promesa compartida que realiza la renovación del token de acceso. */
     const pending = request<AuthResponse>(
         '/auth/refresh',
         {
@@ -226,6 +237,7 @@ export async function apiRequest<T>(
     // Modo de pruebas sin conexión al backend.
     if (MOCK_MODE) {
 
+        /** Método HTTP normalizado para distinguir consultas de escrituras. */
         const method = (
             options.method ?? 'GET'
         ).toUpperCase();
@@ -257,8 +269,10 @@ export async function apiRequest<T>(
         );
     }
 
+    /** Token de acceso que se utilizará en la petición autenticada. */
     let token = getAccessToken();
 
+    /** Token de renovación original para detectar cambios de sesión durante una petición. */
     const sessionRefresh = getRefreshToken();
 
     if (token && accessTokenExpired()) {
@@ -287,8 +301,10 @@ export async function apiRequest<T>(
             throw error;
         }
 
+        /** Token de acceso disponible tras el posible cambio de sesión. */
         const currentToken = getAccessToken();
 
+        /** Token que se utilizará para reintentar una petición no autenticada. */
         const renewedToken =
             currentToken && currentToken !== token
                 ? currentToken

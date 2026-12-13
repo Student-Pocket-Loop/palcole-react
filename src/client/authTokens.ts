@@ -30,6 +30,7 @@ export function getRefreshToken(): string | null {
  * @returns true si ha caducado o está a punto de caducar.
  */
 export function accessTokenExpired(): boolean {
+    /** Fecha de expiración del token de acceso almacenada en milisegundos. */
     const expiresAt = localStorage.getItem(EXPIRES_AT_KEY);
     return expiresAt !== null && Number(expiresAt) <= Date.now() + 5000;
 }
@@ -41,7 +42,13 @@ export function accessTokenExpired(): boolean {
  * @throws Error si los tokens o la duración no son válidos.
  */
 export function saveTokens(data: AuthResponse): void {
-    if (!data.access_token || !data.refresh_token || !Number.isFinite(data.expires_in) || data.expires_in <= 0) {
+    if (
+        !data ||
+        typeof data.access_token !== 'string' || !data.access_token.trim() ||
+        typeof data.refresh_token !== 'string' || !data.refresh_token.trim() ||
+        !Number.isFinite(data.expires_in) || data.expires_in <= 0 ||
+        !Number.isSafeInteger(Date.now() + data.expires_in * 1000)
+    ) {
         throw new Error('El backend no ha devuelto tokens válidos.');
     }
     localStorage.setItem(ACCESS_TOKEN_KEY, data.access_token);
