@@ -10,8 +10,8 @@ export interface UserUpdateInput {
     /** Identificador del rol asignado. */
     rolesRoleId: number;
 
-    /** Centro educativo del usuario. */
-    educationalCenter: string | null;
+    /** Centro educativo obligatorio del usuario. */
+    educationalCenter: string;
 
     /** Indica si la cuenta está habilitada. */
     isEnabled: boolean;

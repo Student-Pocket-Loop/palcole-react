@@ -14,7 +14,8 @@ interface ReviewCardProps {
 /**
  * Muestra una valoración mediante GetEntity.
  *
- * Respeta el borrado lógico realizado por el backend.
+ * Incluye el artículo asociado y respeta el borrado
+ * lógico realizado por el backend.
  *
  * @param props Valoración y procedencia.
  * @returns Tarjeta de valoración.
@@ -34,6 +35,11 @@ export function ReviewCard({
             confirmationMessage="¿Seguro que quieres eliminar esta valoración?"
             successMessage="Valoración eliminada lógicamente."
         >
+
+            <p>
+                <strong>Artículo:</strong>{' '}
+                {review.itemId ?? 'No disponible'}
+            </p>
 
             <p>
                 <strong>Transacción:</strong>{' '}
