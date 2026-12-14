@@ -18,27 +18,38 @@
 
 ## Índice
 
-1. [Descripción y objetivos](#descripción-y-objetivos)
-2. [Funcionalidades](#funcionalidades)
-3. [Tecnologías](#tecnologías)
-4. [Puesta en marcha](#puesta-en-marcha)
-5. [Configuración](#configuración)
-6. [Comandos disponibles](#comandos-disponibles)
-7. [Arquitectura y estructura](#arquitectura-y-estructura)
-8. [Autenticación y autorización](#autenticación-y-autorización)
-9. [Entidades y operaciones CRUD](#entidades-y-operaciones-crud)
-10. [Rutas de navegación](#rutas-de-navegación)
-11. [Integración con la API REST](#integración-con-la-api-rest)
-12. [Componentes y hooks reutilizables](#componentes-y-hooks-reutilizables)
-13. [Formularios y validación](#formularios-y-validación)
-14. [Animaciones de scroll](#animaciones-de-scroll)
-15. [Datos simulados](#datos-simulados)
-16. [Gestión de errores](#gestión-de-errores)
-17. [Pruebas y validación](#pruebas-y-validación)
-18. [Documentación y mantenimiento](#documentación-y-mantenimiento)
-19. [Control de versiones](#control-de-versiones)
-20. [Resolución de problemas](#resolución-de-problemas)
-21. [Autoría y licencia](#autoría-y-licencia)
+- [Palcole React](#palcole-react)
+  - [Índice](#índice)
+  - [Descripción y objetivos](#descripción-y-objetivos)
+  - [Funcionalidades](#funcionalidades)
+  - [Tecnologías](#tecnologías)
+  - [Puesta en marcha](#puesta-en-marcha)
+    - [Requisitos previos](#requisitos-previos)
+    - [1. Clonar e instalar](#1-clonar-e-instalar)
+    - [2. Preparar el backend](#2-preparar-el-backend)
+    - [3. Configurar y ejecutar el frontend](#3-configurar-y-ejecutar-el-frontend)
+  - [Configuración](#configuración)
+  - [Comandos disponibles](#comandos-disponibles)
+  - [Arquitectura y estructura](#arquitectura-y-estructura)
+  - [Autenticación y autorización](#autenticación-y-autorización)
+  - [Entidades y operaciones CRUD](#entidades-y-operaciones-crud)
+  - [Rutas de navegación](#rutas-de-navegación)
+  - [Integración con la API REST](#integración-con-la-api-rest)
+    - [Ejemplos de cuerpos de actualización](#ejemplos-de-cuerpos-de-actualización)
+  - [Componentes y hooks reutilizables](#componentes-y-hooks-reutilizables)
+    - [Paginación](#paginación)
+  - [Formularios y validación](#formularios-y-validación)
+  - [Animaciones de scroll](#animaciones-de-scroll)
+  - [Datos simulados](#datos-simulados)
+    - [Respaldo automático](#respaldo-automático)
+    - [Modo de desarrollo sin backend](#modo-de-desarrollo-sin-backend)
+  - [Gestión de errores](#gestión-de-errores)
+  - [Pruebas y validación](#pruebas-y-validación)
+    - [Lista de comprobación](#lista-de-comprobación)
+  - [Documentación y mantenimiento](#documentación-y-mantenimiento)
+  - [Control de versiones](#control-de-versiones)
+  - [Resolución de problemas](#resolución-de-problemas)
+  - [Autoría y licencia](#autoría-y-licencia)
 
 ## Descripción y objetivos
 
@@ -129,7 +140,7 @@ Crear `.env.local` siguiendo el apartado de configuración y ejecutar:
 npm run dev
 ```
 
-Abrir [http://localhost:4321](http://localhost:4321) e iniciar sesión con una cuenta `ADMIN` habilitada y no bloqueada. Para probar sin backend, consultar el apartado de datos simulados.
+Abrir [http://localhost:5173](http://localhost:5173) e iniciar sesión con una cuenta `ADMIN` habilitada y no bloqueada. Para probar sin backend, consultar el apartado de datos simulados.
 
 ## Configuración
 
@@ -145,7 +156,7 @@ VITE_PALCOLE_MOCK_MODE=false
 | `VITE_PALCOLE_BACKEND` | URL base de la API REST, incluido el prefijo `/api/v1` |
 | `VITE_PALCOLE_MOCK_MODE` | Activa el modo simulado únicamente durante el desarrollo cuando vale `true` |
 
-Vite utiliza el puerto 4321 y tiene `strictPort: true` en [`vite.config.ts`](vite.config.ts). El origen del frontend debe estar permitido por CORS en el backend.
+Vite utiliza el puerto 5173 y tiene `strictPort: true` en [`vite.config.ts`](vite.config.ts). El origen del frontend debe estar permitido por CORS en el backend.
 
 Los archivos `.env` y `*.local` están excluidos por `.gitignore`. Las variables `VITE_` son visibles en el código del navegador: no deben contener contraseñas, tokens ni claves privadas. Reiniciar Vite después de cambiar la configuración. Para una compilación destinada a un entorno real, configurar la URL correcta antes de ejecutar el build.
 
@@ -541,7 +552,7 @@ git checkout -b feature/nombre-tarea
 
 Tras modificar y comprobar los archivos, realizar un commit descriptivo y subir la rama para abrir una Pull Request hacia `develop`. Vincular la PR a la tarea correspondiente. Se utilizan mensajes de commit en español con prefijos como `feat:`, `fix:`, `docs:`, `refactor:` y `chore:`.
 
-La primera versión estable, [v1.0.0](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v1.0.0), constituye el primer hito del proyecto. La versión definitiva para la entrega es [v2.0.0](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v2.0.0), que incorpora todas las mejoras del CRUD, formularios, animaciones, documentación y tratamiento de errores desarrolladas mediante GitFlow. Este README documenta la versión `v2.0.0` de Palcole React.
+La primera versión estable, [v1.0.0](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v1.0.0), constituye el primer hito del proyecto. La versión definitiva para la entrega es [v2.0.1](https://github.com/Student-Pocket-Loop/palcole-react/releases/tag/v2.0.1), que incorpora todas las mejoras del CRUD, formularios, animaciones, documentación y tratamiento de errores desarrolladas mediante GitFlow. Este README documenta la versión `v2.0.1` de Palcole React.
 
 ## Resolución de problemas
 
@@ -549,7 +560,7 @@ La primera versión estable, [v1.0.0](https://github.com/Student-Pocket-Loop/pal
 |---|---|
 | Error `EPERM` al ejecutar npm en Windows | Detener Vite con `Ctrl+C`, cerrar procesos que estén usando los archivos y repetir `npm ci`. No borrar el lockfile. |
 | No se encuentra una dependencia | Ejecutar `npm ci` y verificar que se trabaja en la raíz correcta del proyecto. |
-| El puerto 4321 está ocupado | Detener el proceso que utiliza el puerto. Si se cambia, revisar también CORS. |
+| El puerto 5173 está ocupado | Detener el proceso que utiliza el puerto. Si se cambia, revisar también CORS. |
 | Error de red o CORS | Comprobar que el backend está iniciado, la URL incluye `/api/v1` y el origen está permitido. |
 | Solo aparecen datos simulados | Revisar `.env.local`, reiniciar Vite y comprobar la disponibilidad de la API. |
 | Acceso restringido | Verificar que la cuenta tiene rol `ADMIN`, está habilitada y no está bloqueada. |
